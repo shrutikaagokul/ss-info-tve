@@ -1,0 +1,9 @@
+{
+  "id": "INQ-1781890683143",
+  "name": "Test User",
+  "organization": "Test Organization",
+  "email": "test@example.com",
+  "phone": "+91 9876543210",
+  "message": "This is a test inquiry for television feature.",
+  "submittedAt": "2026-06-19T17:38:03.143Z"
+}
