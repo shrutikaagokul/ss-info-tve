@@ -13,7 +13,7 @@ import {
 import Image from "next/image";
 
 const stats = [
-  { target: 5000, suffix: "+", label: "Clients Served", icon: Users, desc: "Across Tamil Nadu" },
+  { target: 3500, suffix: "+", label: "Clients Served", icon: Users, desc: "Across Tamil Nadu" },
   { target: 3000, suffix: "+", label: "Television Episodes", icon: Tv, desc: "Produced and broadcasted" },
   { target: 38, suffix: "", label: "Districts Reached", icon: MapPin, desc: "Full statewide coverage" },
   { target: 20, suffix: "+", label: "Years in Industry", icon: Calendar, desc: "Of trusted broadcast service" },

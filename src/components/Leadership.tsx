@@ -6,7 +6,7 @@ import Image from "next/image";
 const achievements = [
   { value: "20+", label: "Years Experience" },
   { value: "3000+", label: "Episodes Produced" },
-  { value: "5000+", label: "Organizations Featured" },
+  { value: "3500+", label: "Organizations Featured" },
   { value: "15+", label: "TV Network Partnerships" },
   { value: "111K+", label: "Digital Community" },
 ];
@@ -67,7 +67,7 @@ export default function Leadership() {
             <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-glass-border shadow-2xl shadow-black/60">
               <Image
                 src="/assets/founder-portrait-final.jpg"
-                alt="Founder & Managing Director, SS Info TVe"
+                alt="Business Head, SS Info TVe"
                 fill
                 className="object-cover object-top"
                 sizes="(max-width: 1024px) 100vw, 480px"
@@ -83,7 +83,7 @@ export default function Leadership() {
                 </h3>
 
                 <p className="text-lg font-semibold text-gold mt-1 font-[family-name:var(--font-playfair)]">
-                  Founder & Managing Director
+                  Business Head
                 </p>
 
                 <p className="text-xs uppercase tracking-[0.25em] text-mist mt-2">
@@ -119,7 +119,7 @@ export default function Leadership() {
                 What began as a passion for broadcast storytelling has grown into one of Tamil Nadu&apos;s most trusted television media promotion platforms — with partnerships spanning 15+ leading television networks and a legacy of over 3,000 produced episodes.
               </p>
               <p className="text-[15px] sm:text-base text-mist leading-relaxed">
-                Through years of building trusted relationships with television channels, production teams, and organizations across every industry, SS Info TVe has helped more than 5,000 institutions gain statewide television visibility — transforming their stories into credible, broadcast-quality features that resonate with audiences across Tamil Nadu.
+                Through years of building trusted relationships with television channels, production teams, and organizations across every industry, SS Info TVe has helped more than 3,500 institutions gain statewide television visibility — transforming their stories into credible, broadcast-quality features that resonate with audiences across Tamil Nadu.
               </p>
             </div>
 
@@ -158,7 +158,7 @@ export default function Leadership() {
               <div className="mt-4 flex items-center gap-3">
                 <div className="w-8 h-[1px] bg-gold/50" />
                 <span className="text-[10px] uppercase tracking-widest text-gold font-semibold">
-                  Gokul B • Founder & Managing Director
+                  Gokul B • Business Head
                 </span>
               </div>
             </motion.div>

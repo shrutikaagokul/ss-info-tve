@@ -1,162 +1,66 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Award, Tv, Sparkles, MessageCircle } from "lucide-react";
-import Link from "next/link";
+import { Award, Tv } from "lucide-react";
+import ChannelLogo from "@/components/shared/ChannelLogo";
 
-// Custom recognizable TV logos drawn in high-fidelity monochrome SVGs
+// Standardized list of television partners
 export const channels = [
   {
     name: "News 7 Tamil",
     id: "news7-tamil",
-    type: "Broadcast Partner",
+    type: "News Network",
     description: "SS Info TVe currently collaborates with News 7 Tamil to deliver television visibility and statewide audience reach.",
-    svg: (
-      <svg viewBox="0 0 100 100" className="w-20 h-20 transition-all duration-300">
-        <defs>
-          <linearGradient id="gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#F6E2B3" />
-            <stop offset="50%" stopColor="#C9A84C" />
-            <stop offset="100%" stopColor="#94772B" />
-          </linearGradient>
-        </defs>
-        <circle cx="50" cy="50" r="38" fill="none" stroke="url(#gold-grad)" strokeWidth="2.5" />
-        <circle cx="50" cy="50" r="32" fill="none" stroke="url(#gold-grad)" strokeWidth="0.75" strokeDasharray="2 2" />
-        <path d="M 75 25 C 77 22 83 23 85 27 C 82 32 78 30 75 25 Z" fill="url(#gold-grad)" />
-        <path d="M 33 34 L 67 34 L 43 72 L 53 72 L 73 38 L 73 28 L 33 28 Z" fill="url(#gold-grad)" />
-      </svg>
-    ),
   },
   {
     name: "Puthuyugam TV",
     id: "puthuyugam-tv",
     type: "Entertainment Network",
-    svg: (
-      <svg viewBox="0 0 100 100" className="w-16 h-16 transition-all duration-300">
-        <circle cx="50" cy="50" r="38" fill="none" stroke="url(#gold-grad)" strokeWidth="2" />
-        <path d="M 38 25 L 56 25 C 66 25 70 32 70 40 C 70 48 64 54 54 54 L 38 54 Z" fill="none" stroke="url(#gold-grad)" strokeWidth="2.5" />
-        <line x1="38" y1="25" x2="38" y2="75" stroke="url(#gold-grad)" strokeWidth="3" strokeLinecap="round" />
-        <path d="M 22 68 C 30 74 55 78 72 60" fill="none" stroke="url(#gold-grad)" strokeWidth="1.5" strokeDasharray="2 2" />
-      </svg>
-    ),
   },
   {
     name: "Makkal TV",
     id: "makkal-tv",
     type: "Public Service Broadcaster",
-    svg: (
-      <svg viewBox="0 0 100 100" className="w-16 h-16 transition-all duration-300">
-        <circle cx="50" cy="50" r="38" fill="none" stroke="url(#gold-grad)" strokeWidth="1.5" />
-        <path d="M 50 78 L 50 32" stroke="url(#gold-grad)" strokeWidth="2.5" />
-        <path d="M 50 42 C 50 42 62 36 62 46 C 62 56 50 50 50 50 Z" fill="url(#gold-grad)" />
-        <path d="M 50 50 C 50 50 38 44 38 54 C 38 64 50 58 50 58 Z" fill="url(#gold-grad)" />
-        <path d="M 50 58 C 50 58 60 54 60 62 C 60 70 50 66 50 66 Z" fill="url(#gold-grad)" />
-        <path d="M 38 80 L 62 80" stroke="url(#gold-grad)" strokeWidth="2" />
-      </svg>
-    ),
   },
   {
     name: "Thanthi TV",
     id: "thanthi-tv",
     type: "News Network",
-    svg: (
-      <svg viewBox="0 0 100 100" className="w-16 h-16 transition-all duration-300">
-        <path d="M 50 15 L 20 28 L 20 62 C 20 78 42 85 50 87 C 58 85 80 78 80 62 L 80 28 Z" fill="none" stroke="url(#gold-grad)" strokeWidth="2.5" />
-        <path d="M 28 35 L 72 35" stroke="url(#gold-grad)" strokeWidth="4" />
-        <path d="M 28 47 L 72 47" stroke="url(#gold-grad)" strokeWidth="4" />
-        <path d="M 28 59 L 72 59" stroke="url(#gold-grad)" strokeWidth="4" />
-        <polygon points="50,22 58,35 50,48 42,35" fill="url(#gold-grad)" />
-      </svg>
-    ),
   },
   {
     name: "Jaya Plus",
     id: "jaya-plus",
     type: "News Network",
-    svg: (
-      <svg viewBox="0 0 100 100" className="w-16 h-16 transition-all duration-300">
-        <path d="M 50 15 C 25 15 20 40 20 60 C 20 78 40 85 50 87 C 60 85 80 78 80 60 C 80 40 75 15 50 15 Z" fill="none" stroke="url(#gold-grad)" strokeWidth="2" />
-        <path d="M 42 50 L 58 50 M 50 42 L 50 58" stroke="url(#gold-grad)" strokeWidth="4" strokeLinecap="round" />
-        <circle cx="50" cy="50" r="16" fill="none" stroke="url(#gold-grad)" strokeWidth="1" strokeDasharray="2 2" />
-      </svg>
-    ),
   },
   {
     name: "Podhigai TV",
     id: "podhigai-tv",
     type: "Public Service Broadcaster",
-    svg: (
-      <svg viewBox="0 0 100 100" className="w-16 h-16 transition-all duration-300">
-        <circle cx="50" cy="50" r="38" fill="none" stroke="url(#gold-grad)" strokeWidth="2" />
-        <path d="M 18 50 C 30 30 70 30 82 50 C 70 70 30 70 18 50 Z" fill="none" stroke="url(#gold-grad)" strokeWidth="2" />
-        <circle cx="50" cy="50" r="10" fill="url(#gold-grad)" />
-      </svg>
-    ),
   },
   {
     name: "Raj Digital Plus",
     id: "raj-digital-plus",
     type: "Entertainment Network",
-    svg: (
-      <svg viewBox="0 0 100 100" className="w-16 h-16 transition-all duration-300">
-        <circle cx="50" cy="50" r="38" fill="none" stroke="url(#gold-grad)" strokeWidth="2" />
-        <path d="M 35 30 L 52 30 C 60 30 65 34 65 41 C 65 48 58 50 50 50 L 65 70 M 45 50 L 45 70" fill="none" stroke="url(#gold-grad)" strokeWidth="2.5" strokeLinecap="round" />
-        <line x1="35" y1="30" x2="35" y2="70" stroke="url(#gold-grad)" strokeWidth="3" strokeLinecap="round" />
-        <path d="M 70 45 L 80 45 M 75 40 L 75 50" stroke="url(#gold-grad)" strokeWidth="2" />
-      </svg>
-    ),
   },
   {
     name: "Sathiyam TV",
     id: "sathiyam-tv",
     type: "News Network",
-    svg: (
-      <svg viewBox="0 0 100 100" className="w-16 h-16 transition-all duration-300">
-        <circle cx="50" cy="50" r="38" fill="none" stroke="url(#gold-grad)" strokeWidth="2" />
-        <path d="M 50 18 L 50 82 M 18 50 L 82 50" stroke="url(#gold-grad)" strokeWidth="1.5" strokeDasharray="3 3" />
-        <path d="M 60 38 C 55 33 45 33 42 38 C 39 43 45 47 50 49 C 56 51 61 54 58 61 C 55 68 45 68 40 62" fill="none" stroke="url(#gold-grad)" strokeWidth="3.5" strokeLinecap="round" />
-      </svg>
-    ),
   },
   {
     name: "Tamilan TV",
     id: "tamilan-tv",
     type: "Regional Network",
-    svg: (
-      <svg viewBox="0 0 100 100" className="w-16 h-16 transition-all duration-300">
-        <circle cx="50" cy="50" r="38" fill="none" stroke="url(#gold-grad)" strokeWidth="2" />
-        <path d="M 28 32 L 72 32 M 50 32 L 50 72 M 38 72 L 62 72" stroke="url(#gold-grad)" strokeWidth="3" strokeLinecap="round" />
-        <path d="M 38 45 L 62 45" stroke="url(#gold-grad)" strokeWidth="1.5" opacity="0.6" />
-      </svg>
-    ),
   },
   {
     name: "Murasu TV",
     id: "murasu-tv",
     type: "Entertainment Network",
-    svg: (
-      <svg viewBox="0 0 100 100" className="w-16 h-16 transition-all duration-300">
-        <circle cx="50" cy="50" r="38" fill="none" stroke="url(#gold-grad)" strokeWidth="2" />
-        <path d="M 30 35 L 70 35 L 60 65 L 40 65 Z" fill="none" stroke="url(#gold-grad)" strokeWidth="2.5" />
-        <ellipse cx="50" cy="35" rx="20" ry="5" fill="url(#gold-grad)" />
-        <ellipse cx="50" cy="65" rx="10" ry="3" fill="url(#gold-grad)" />
-        <path d="M 30 35 L 50 65 L 70 35" stroke="url(#gold-grad)" strokeWidth="1" opacity="0.75" />
-      </svg>
-    ),
   },
   {
     name: "Chithiram TV",
     id: "chithiram-tv",
     type: "Entertainment Network",
-    svg: (
-      <svg viewBox="0 0 100 100" className="w-16 h-16 transition-all duration-300">
-        <circle cx="50" cy="50" r="38" fill="none" stroke="url(#gold-grad)" strokeWidth="2" />
-        <path d="M 50 50 C 35 40 30 60 50 50 Z" fill="url(#gold-grad)" opacity="0.8" />
-        <path d="M 50 50 C 65 40 70 60 50 50 Z" fill="url(#gold-grad)" opacity="0.8" />
-        <path d="M 50 50 C 40 30 60 30 50 50 Z" fill="url(#gold-grad)" opacity="0.6" />
-        <path d="M 50 50 C 40 70 60 70 50 50 Z" fill="url(#gold-grad)" opacity="0.6" />
-      </svg>
-    ),
   },
 ];
 
@@ -168,16 +72,16 @@ export default function BroadcastPartnership() {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      transition: { staggerChildren: 0.08 },
+      transition: { staggerChildren: 0.05 },
     },
   };
 
   const cardVariants = {
-    hidden: { opacity: 0, y: 25 },
+    hidden: { opacity: 0, y: 15 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as any },
+      transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] as any },
     },
   };
 
@@ -239,12 +143,9 @@ export default function BroadcastPartnership() {
           >
             <div className="sweep-effect" />
 
-            {/* Left: Huge Logo with glowing background */}
-            <div className="relative w-32 h-32 flex-shrink-0 flex items-center justify-center bg-obsidian/75 rounded-2xl border border-glass-border group-hover:border-gold/35 group-hover:scale-105 transition-all duration-500 shadow-inner">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(201,168,76,0.1)_0%,transparent_60%)] pointer-events-none" />
-              <div className="relative z-10 text-gold group-hover:drop-shadow-[0_0_20px_rgba(201,168,76,0.5)] transition-all duration-500">
-                {primaryPartner.svg}
-              </div>
+            {/* Left: Huge Logo inside identical premium container */}
+            <div className="relative w-32 h-32 flex-shrink-0 flex items-center justify-center bg-obsidian/75 rounded-2xl border border-glass-border group-hover:border-gold/35 group-hover:scale-105 transition-all duration-500 shadow-inner overflow-hidden">
+              <ChannelLogo slug={primaryPartner.id} name={primaryPartner.name} />
             </div>
 
             {/* Right: Partner Metadata & Copy */}
@@ -294,13 +195,13 @@ export default function BroadcastPartnership() {
                 key={channel.id}
                 variants={cardVariants}
                 whileHover={{ y: -5, transition: { duration: 0.3 } }}
-                className="group relative bg-charcoal/30 backdrop-blur-sm rounded-2xl p-6 flex flex-col items-center justify-center border border-glass-border hover:border-gold/25 transition-all duration-500 cursor-pointer overflow-hidden aspect-[4/3] shadow-lg shadow-black/10"
+                className="group relative bg-charcoal/30 backdrop-blur-sm rounded-2xl p-4 flex flex-col items-center justify-center border border-glass-border hover:border-gold/25 transition-all duration-500 cursor-pointer overflow-hidden aspect-[4/3] shadow-lg shadow-black/10"
               >
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(201,168,76,0)_0%,transparent_70%)] group-hover:bg-[radial-gradient(circle_at_center,rgba(201,168,76,0.1)_0%,transparent_60%)] transition-all duration-500 pointer-events-none" />
 
-                {/* Logo */}
-                <div className="relative z-10 flex items-center justify-center group-hover:scale-105 transition-transform duration-500 text-mist/85 group-hover:text-gold">
-                  {channel.svg}
+                {/* Logo Container */}
+                <div className="relative z-10 w-28 h-16 flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
+                  <ChannelLogo slug={channel.id} name={channel.name} />
                 </div>
 
                 {/* Details */}

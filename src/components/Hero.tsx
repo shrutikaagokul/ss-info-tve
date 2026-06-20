@@ -3,9 +3,10 @@
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 const stats = [
-  { value: "5000+", label: "Clients Featured" },
+  { value: "3500+", label: "Clients Featured" },
   { value: "3000+", label: "Episodes Produced" },
   { value: "20+", label: "Years Experience" },
 ];
@@ -108,12 +109,12 @@ export default function Hero({ startTransition = true }: { startTransition?: boo
                 Get Featured
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </a>
-              <a
-                href="#featured"
+              <Link
+                href="/featured"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-gold/40 text-gold font-bold uppercase tracking-wider rounded-full hover:bg-gold/10 hover:border-gold transition-all duration-300 text-sm sm:text-base"
               >
                 Explore Our Work
-              </a>
+              </Link>
             </motion.div>
 
             {/* Stats Row */}

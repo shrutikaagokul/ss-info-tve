@@ -114,7 +114,7 @@ export default function GetFeaturedCTA() {
           </h2>
 
           <p className="text-mist text-[15px] sm:text-[16px] leading-relaxed">
-            Join 5,000+ organizations that have trusted SS Info TVe to gain
+            Join 3,500+ organizations that have trusted SS Info TVe to gain
             statewide television visibility. Whether you&apos;re a business,
             institution, hospital, educational organization, industry leader,
             or entrepreneur — our team is ready to help you gain statewide recognition.
@@ -179,7 +179,7 @@ export default function GetFeaturedCTA() {
               {/* Premium Gold Trust Badge */}
               <div className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-gold/10 border border-gold/30 rounded-full mb-4 shadow-[0_0_10px_rgba(201,168,76,0.05)]">
                 <span className="text-[10px] text-gold font-extrabold uppercase tracking-wider">
-                  ★ Trusted by 5,000+ Organizations Across Tamil Nadu
+                  ★ Trusted by 3,500+ Organizations Across Tamil Nadu
                 </span>
               </div>
 

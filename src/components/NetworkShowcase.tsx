@@ -25,7 +25,7 @@ const metrics = [
   {
     icon: Award,
     title: "Client Features",
-    value: "5000+ Profiles",
+    value: "3500+ Profiles",
     description: "Helping institutions, retail brands, hospitals, and builders gain authority on statewide TV.",
   },
 ];

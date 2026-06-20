@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { sendEmail, getInquiryEmailHtml } from "@/lib/email";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { name, organization, email, phone, message } = body;
+    const { name, organization, email, phone, industry, message } = body;
 
     // Validate required fields
-    if (!name || !organization || !email || !phone || !message) {
+    if (!name || !organization || !email || !phone || !industry || !message) {
       return NextResponse.json(
         { error: "All fields are required." },
         { status: 400 }
@@ -24,40 +26,90 @@ export async function POST(req: Request) {
       );
     }
 
-    // Store inquiry to local JSON file for reference
+    // Attempt to save to Supabase
+    let savedToDb = false;
+    let dbError = "";
+    
+    const supabaseAdmin = getSupabaseAdmin();
+    // Only attempt database insert if credentials are NOT placeholders
+    const hasCredentials = 
+      process.env.NEXT_PUBLIC_SUPABASE_URL && 
+      !process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder-project-id");
+
+    if (hasCredentials) {
+      try {
+        const { error } = await supabaseAdmin
+          .from("inquiries")
+          .insert([
+            {
+              name,
+              organization,
+              phone,
+              email,
+              industry,
+              message,
+              status: "New",
+            },
+          ]);
+        
+        if (error) {
+          dbError = error.message;
+        } else {
+          savedToDb = true;
+        }
+      } catch (err: any) {
+        dbError = err.message || String(err);
+      }
+    }
+
+    // Local file fallback (useful for local development or if db credentials are not configured yet)
     const inquiriesDir = path.join(process.cwd(), "inquiries");
     await mkdir(inquiriesDir, { recursive: true });
 
-    const inquiry = {
-      id: `INQ-${Date.now()}`,
+    const inquiryId = `INQ-${Date.now()}`;
+    const inquiryData = {
+      id: inquiryId,
       name,
       organization,
       email,
       phone,
+      industry,
       message,
       submittedAt: new Date().toISOString(),
+      status: "New",
+      savedToDb,
+      dbError: dbError || undefined,
     };
 
-    const filename = `${inquiry.id}.json`;
+    const filename = `${inquiryId}.json`;
     await writeFile(
       path.join(inquiriesDir, filename),
-      JSON.stringify(inquiry, null, 2)
+      JSON.stringify(inquiryData, null, 2)
     );
 
-    // TODO: Integrate Resend email API here
-    // import { Resend } from 'resend';
-    // const resend = new Resend(process.env.RESEND_API_KEY);
-    // await resend.emails.send({
-    //   from: 'SS Info TVe <noreply@ssinfotve.com>',
-    //   to: 'info@ssinfotve.com',
-    //   subject: `New Feature Inquiry from ${name} — ${organization}`,
-    //   text: `Name: ${name}\nOrganization: ${organization}\nEmail: ${email}\nPhone: ${phone}\nMessage: ${message}`,
-    // });
+    // Send email notification to ssinfotve@gmail.com
+    const emailHtml = getInquiryEmailHtml({
+      name,
+      organization,
+      email,
+      phone,
+      industry,
+      message,
+    });
+    
+    await sendEmail({
+      to: "ssinfotve@gmail.com",
+      subject: `New Feature Inquiry from ${name} — ${organization}`,
+      html: emailHtml,
+    });
 
     return NextResponse.json({
       success: true,
-      message: "Inquiry received successfully.",
-      id: inquiry.id,
+      message: savedToDb 
+        ? "Inquiry received and saved to database successfully." 
+        : "Inquiry received and stored locally (local mock mode).",
+      id: inquiryId,
+      savedToDb,
     });
   } catch (error) {
     console.error("Inquiry submission error:", error);

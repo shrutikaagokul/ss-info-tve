@@ -432,26 +432,90 @@ export const careers: CareerPosition[] = [
 // ─── Recognition Events Data ───
 
 export const recognitionEvents: RecognitionEvent[] = [
-  { title: "Tamil Nadu Media Excellence Award", description: "Recognized for outstanding contribution to television media promotion in Tamil Nadu.", year: "2023", category: "Awards", image: "/assets/placeholder-recognition.jpg" },
-  { title: "Chief Minister's Appreciation", description: "Honored by the Chief Minister for promoting Tamil Nadu's industries through television.", year: "2022", category: "Chief Guest Visits", image: "/assets/placeholder-recognition.jpg" },
-  { title: "5000th Client Milestone", description: "Celebrated the landmark achievement of featuring 5,000 organizations on television.", year: "2024", category: "Milestones", image: "/assets/placeholder-recognition.jpg" },
-  { title: "CII Media Partnership Award", description: "Awarded by the Confederation of Indian Industry for excellence in corporate media coverage.", year: "2023", category: "Awards", image: "/assets/placeholder-recognition.jpg" },
-  { title: "Sun TV Network Partner Felicitation", description: "Felicitated by Sun TV Network for long-standing partnership and content contribution.", year: "2021", category: "Felicitations", image: "/assets/placeholder-recognition.jpg" },
-  { title: "20th Anniversary Celebration", description: "Two decades of television media excellence celebrated with industry leaders and partners.", year: "2024", category: "Milestones", image: "/assets/placeholder-recognition.jpg" },
-  { title: "Healthcare Media Innovation Award", description: "Recognized for innovative television formats in healthcare industry promotion.", year: "2023", category: "Awards", image: "/assets/placeholder-recognition.jpg" },
-  { title: "Education Sector Achievement", description: "Honored for helping over 1,200 educational institutions gain television visibility.", year: "2022", category: "Client Achievements", image: "/assets/placeholder-recognition.jpg" },
-];
-
-// ─── Milestones Data ───
-
-export const milestones: Milestone[] = [
-  { year: "2004", title: "Foundation", description: "SS Info TVe was established in Chennai with a vision to help organizations gain television visibility." },
-  { year: "2008", title: "1000th Client", description: "Reached the milestone of featuring 1,000 organizations across Tamil Nadu television networks." },
-  { year: "2012", title: "Multi-Network Expansion", description: "Expanded broadcast partnerships to 10+ television networks across Tamil Nadu." },
-  { year: "2016", title: "Digital Integration", description: "Launched YouTube channel and digital media services alongside traditional television features." },
-  { year: "2019", title: "3000th Client", description: "Featured over 3,000 organizations spanning healthcare, education, manufacturing, and more." },
-  { year: "2022", title: "Industry Recognition", description: "Received multiple industry awards for excellence in television media promotion." },
-  { year: "2024", title: "5000+ Clients", description: "Surpassed 5,000 featured organizations with 3,000+ episodes produced across 15+ networks." },
+  {
+    title: "Tamil Nadu Media Excellence Award",
+    description: "Awarded for outstanding contribution to television media promotion and brand visibility in Tamil Nadu.",
+    year: "2024",
+    category: "Awards",
+    image: "/assets/gallery-event.png"
+  },
+  {
+    title: "Chief Minister's Recognition",
+    description: "Honored by the Chief Minister of Tamil Nadu for excellence in broadcasting industrial achievements.",
+    year: "2023",
+    category: "Chief Guest Visits",
+    image: "/assets/gallery-broadcast.png"
+  },
+  {
+    title: "Media Leaders Summit 2025",
+    description: "Participated as a key industry panelist at the annual Tamil Nadu Broadcast & Media Summit.",
+    year: "2025",
+    category: "Television Industry Events",
+    image: "/assets/gallery-interview.png"
+  },
+  {
+    title: "News 7 Partner Felicitation",
+    description: "Felicitated for outstanding collaboration and premium broadcast delivery across News7 Tamil network.",
+    year: "2024",
+    category: "Felicitations",
+    image: "/assets/gallery-production.png"
+  },
+  {
+    title: "Statewide Business Forum",
+    description: "Delivered keynote session on television media power for small and medium businesses in Chennai.",
+    year: "2023",
+    category: "Stage Events",
+    image: "/assets/gallery-campus.png"
+  },
+  {
+    title: "Apollo Healthcare Spotlight",
+    description: "Recognized by Apollo Hospitals leadership for premium healthcare campaign production.",
+    year: "2024",
+    category: "Client Achievements",
+    image: "/assets/gallery-hospital.png"
+  },
+  {
+    title: "Leading News Channel Feature",
+    description: "Featured in leading media journals for pioneer contributions to regional media promotions.",
+    year: "2023",
+    category: "Media Recognitions",
+    image: "/assets/gallery-broadcast.png"
+  },
+  {
+    title: "CII Corporate Promotion Award",
+    description: "Awarded by the Confederation of Indian Industry (CII) for corporate television coverage.",
+    year: "2022",
+    category: "Awards",
+    image: "/assets/gallery-event.png"
+  },
+  {
+    title: "Education Excellence Spotlight",
+    description: "Honored for enabling 1,200+ colleges and schools to broadcast their academic milestones.",
+    year: "2024",
+    category: "Client Achievements",
+    image: "/assets/gallery-campus.png"
+  },
+  {
+    title: "VIP Industrial Guest Visit",
+    description: "Welcomed senior government ministry leaders at our production house for collaborative spotlights.",
+    year: "2023",
+    category: "Chief Guest Visits",
+    image: "/assets/gallery-interview.png"
+  },
+  {
+    title: "Prime-Time Broadcast Launch",
+    description: "Celebrated the launch of our 3,000th episode across Tamil satellite television.",
+    year: "2024",
+    category: "Television Industry Events",
+    image: "/assets/gallery-production.png"
+  },
+  {
+    title: "Gold Media Partner Honor",
+    description: "Recognized as a Top Tier media partner by leading Tamil TV networks.",
+    year: "2023",
+    category: "Awards",
+    image: "/assets/gallery-hospital.png"
+  }
 ];
 
 // ─── Helper Functions ───

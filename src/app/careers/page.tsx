@@ -8,6 +8,7 @@ import { Briefcase, MapPin, Clock, ArrowRight, CheckCircle2, Loader2, Sparkles, 
 export default function CareersPage() {
   const [selectedJob, setSelectedJob] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
 
   const breadcrumbs = [
     { label: "Home", href: "/" },
@@ -17,9 +18,34 @@ export default function CareersPage() {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus("loading");
-    setTimeout(() => {
+    setErrorMsg("");
+
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    if (selectedJob) {
+      formData.set("position", selectedJob);
+    }
+
+    try {
+      const res = await fetch("/api/careers", {
+        method: "POST",
+        body: formData,
+      });
+
+      const json = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setErrorMsg(json.error || "Submission failed. Please try again.");
+        setStatus("error");
+        return;
+      }
+
       setStatus("success");
-    }, 1500);
+    } catch (err) {
+      console.error(err);
+      setErrorMsg("Network error. Please try again.");
+      setStatus("error");
+    }
   }
 
   return (
@@ -137,6 +163,7 @@ export default function CareersPage() {
                   <label className="block text-[10px] font-bold uppercase tracking-wider text-gold mb-1.5">Full Name</label>
                   <input
                     type="text"
+                    name="fullName"
                     required
                     className="w-full px-4 py-3 bg-obsidian border border-glass-border rounded-xl text-sm text-signal-white placeholder-mist/30 focus:border-gold/50 focus:outline-none transition-colors"
                     placeholder="John Doe"
@@ -148,6 +175,7 @@ export default function CareersPage() {
                     <label className="block text-[10px] font-bold uppercase tracking-wider text-gold mb-1.5">Email Address</label>
                     <input
                       type="email"
+                      name="email"
                       required
                       className="w-full px-4 py-3 bg-obsidian border border-glass-border rounded-xl text-sm text-signal-white placeholder-mist/30 focus:border-gold/50 focus:outline-none transition-colors"
                       placeholder="john@example.com"
@@ -158,6 +186,7 @@ export default function CareersPage() {
                     <label className="block text-[10px] font-bold uppercase tracking-wider text-gold mb-1.5">Phone Number</label>
                     <input
                       type="tel"
+                      name="phone"
                       required
                       className="w-full px-4 py-3 bg-obsidian border border-glass-border rounded-xl text-sm text-signal-white placeholder-mist/30 focus:border-gold/50 focus:outline-none transition-colors"
                       placeholder="98415 63783"
@@ -169,6 +198,7 @@ export default function CareersPage() {
                   <label className="block text-[10px] font-bold uppercase tracking-wider text-gold mb-1.5">Target Position</label>
                   <div className="relative">
                     <select
+                      name="position"
                       value={selectedJob}
                       onChange={(e) => setSelectedJob(e.target.value)}
                       required
@@ -191,6 +221,7 @@ export default function CareersPage() {
                   <label className="block text-[10px] font-bold uppercase tracking-wider text-gold mb-1.5">Upload Resume (PDF)</label>
                   <input
                     type="file"
+                    name="resume"
                     accept=".pdf"
                     required
                     className="w-full px-4 py-3 bg-obsidian border border-glass-border rounded-xl text-xs text-mist focus:border-gold/50 focus:outline-none transition-colors file:mr-4 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-[9px] file:font-bold file:uppercase file:bg-gold/15 file:text-gold file:cursor-pointer hover:file:bg-gold/25 transition-all"
@@ -208,6 +239,12 @@ export default function CareersPage() {
                     "Apply Now"
                   )}
                 </button>
+
+                {status === "error" && (
+                  <p className="text-red-500 text-xs font-semibold text-center mt-3">
+                    {errorMsg}
+                  </p>
+                )}
 
                 {/* 4. Shortlisted candidates note */}
                 <p className="text-[10px] text-mist/50 text-center leading-relaxed mt-4 font-light">

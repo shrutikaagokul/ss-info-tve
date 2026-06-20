@@ -12,6 +12,7 @@ import Link from "next/link";
 import Image from "next/image";
 import * as Icons from "lucide-react";
 import { Play, ArrowRight } from "lucide-react";
+import ChannelLogo from "@/components/shared/ChannelLogo";
 
 // Import data from centralized store
 import { industries, networks, stories, videos } from "@/lib/data";
@@ -106,8 +107,8 @@ export default function Home() {
                     className="group relative block bg-charcoal/50 backdrop-blur-md rounded-2xl border border-glass-border p-8 flex flex-col items-center justify-center text-center hover:border-gold/30 hover:shadow-[0_0_30px_rgba(201,168,76,0.08)] transition-all duration-400 aspect-square"
                   >
                     <div className="sweep-effect" />
-                    <div className="w-16 h-16 rounded-full bg-gold/[0.05] border border-gold/10 flex items-center justify-center text-gold group-hover:scale-110 transition-transform duration-300">
-                      <Icons.Tv className="w-8 h-8" />
+                    <div className="w-28 h-16 flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
+                      <ChannelLogo slug={net.slug} name={net.name} />
                     </div>
                     <h3 className="text-sm font-bold text-signal-white group-hover:text-gold transition-colors duration-300 mt-4 tracking-wider uppercase">
                       {net.name}
@@ -252,7 +253,7 @@ export default function Home() {
                   <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-glass-border bg-obsidian shadow-2xl shadow-black/40 group">
                     <Image
                       src="/assets/founder-portrait-final.jpg"
-                      alt="Gokul B - Founder & Managing Director"
+                      alt="Gokul B - Business Head"
                       fill
                       className="object-cover object-top filter grayscale group-hover:grayscale-0 transition-all duration-700 ease-out scale-100 group-hover:scale-105"
                       sizes="(max-width: 1024px) 100vw, 500px"
@@ -271,7 +272,7 @@ export default function Home() {
                   {/* Profile Details (Editorial Magazine Style) */}
                   <div className="border-t border-gold/30 pt-5">
                     <p className="text-xs font-mono font-bold text-gold uppercase tracking-[0.25em]">
-                      Founder & Managing Director
+                      Business Head
                     </p>
                     
                     <ul className="mt-4 space-y-2">

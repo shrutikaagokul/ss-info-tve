@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "SS Info TVE | Television Media Promotion & Broadcasting",
     description:
-      "5000+ clients featured across 15+ TV channels. Tamil Nadu's leading television media promotion partner.",
+      "3500+ clients featured across 15+ TV channels. Tamil Nadu's leading television media promotion partner.",
     type: "website",
   },
 };

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Play, Calendar, X, Sparkles, Tv, ArrowRight, Quote, Trophy, Eye, Heart, GraduationCap, Factory, Building2 } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Play, X, Tv, ArrowRight, Quote, Heart, GraduationCap, Factory, Building2, Trophy, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,6 +10,20 @@ import ContentCarousel from "@/components/shared/ContentCarousel";
 /* ═══════════════════════════════════════════
    PREMIUM DATA DEFINITIONS
    ═══════════════════════════════════════════ */
+
+// Easily replaceable image mapping system for Wall of Fame
+const wallOfFameImages = [
+  { image: "/assets/gallery-event.png", title: "Media Excellence Awards" },
+  { image: "/assets/gallery-broadcast.png", title: "Chief Guest Interaction Spotlights" },
+  { image: "/assets/gallery-interview.png", title: "State Broadcast Summit Panels" },
+  { image: "/assets/gallery-production.png", title: "Television Partner Felicitations" },
+  { image: "/assets/gallery-campus.png", title: "Regional Educational Features" },
+  { image: "/assets/gallery-hospital.png", title: "Apollo Healthcare Launch Segments" },
+  { image: "/assets/gallery-event.png", title: "Corporate Media Achievement Events" },
+  { image: "/assets/gallery-broadcast.png", title: "Leading Brand Spotlight Broadcasts" },
+  { image: "/assets/gallery-interview.png", title: "Distinguished VIP Visits" },
+  { image: "/assets/gallery-production.png", title: "SS Info TVe Production Launches" }
+];
 
 const featuredBroadcasts = [
   {
@@ -81,87 +95,60 @@ const featuredOrganizations = [
   },
 ];
 
-const milestones = [
-  {
-    year: "2004",
-    title: "Company Founded",
-    description: "SS Info TVe was established in Chennai with a vision to help organizations gain high-impact television visibility.",
-  },
-  {
-    year: "2012",
-    title: "Major TV Partnership Milestones",
-    description: "Solidified direct distribution partnerships with leading satellite television networks across Tamil Nadu.",
-  },
-  {
-    year: "2019",
-    title: "Growth Milestones",
-    description: "Expanded our production capabilities, achieving a milestone of 3,000+ custom client broadcast episodes.",
-  },
-  {
-    year: "2024",
-    title: "Industry Recognition Events",
-    description: "Recognized as a premier television promotion agency with 5,000+ organizations featured statewide.",
-  },
-];
-
-const recognitionGallery = [
-  {
-    id: "rec1",
-    title: "Annual Media Awards",
-    category: "Award Ceremonies",
-    description: "Celebrating television excellence and media promotion achievements inside state-level industry events.",
-    aspect: "aspect-[3/4]",
-  },
-  {
-    id: "rec2",
-    title: "VIP / Chief Guest Visits",
-    category: "Chief Guest Visits",
-    description: "Special studio tours and dialogue sessions conducted by high-profile government figures and dignitaries.",
-    aspect: "aspect-[4/3] md:col-span-2",
-  },
-  {
-    id: "rec3",
-    title: "Partner Felicitations",
-    category: "Felicitations",
-    description: "Plaques and honorary awards presented by major Tamil satellite networks (Sun TV, Zee Tamil, Thanthi TV).",
-    aspect: "aspect-[1/1]",
-  },
-  {
-    id: "rec4",
-    title: "Broadcast Media Recognition",
-    category: "Media Recognitions",
-    description: "Editorial press coverage and broadcast feature profiles highlighting our production standards.",
-    aspect: "aspect-[4/3]",
-  },
-  {
-    id: "rec5",
-    title: "Prominent Stage Moments",
-    category: "Stage Moments",
-    description: "Key keynote addresses and media panels co-hosted by the SS Info TVe leadership team.",
-    aspect: "aspect-[3/4]",
-  },
-  {
-    id: "rec6",
-    title: "Key Client Achievements",
-    category: "Client Achievements",
-    description: "Felicitation moments celebrating our partners' outstanding market impact after television broadcasts.",
-    aspect: "aspect-[4/3] md:col-span-2",
-  },
-  {
-    id: "rec7",
-    title: "Television Industry Events",
-    category: "Television Industry Events",
-    description: "Networking summits and broadcaster panel discussions exploring the future of media promotion.",
-    aspect: "aspect-[1/1]",
-  },
-];
-
 /* ═══════════════════════════════════════════
    MAIN COMPONENT
    ═══════════════════════════════════════════ */
 
 export default function FeaturedPage() {
-  const [activeItem, setActiveItem] = useState<typeof recognitionGallery[0] | null>(null);
+  const [centerIndex, setCenterIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const autoplayRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Handle mobile check
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 640);
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Autoplay Logic
+  useEffect(() => {
+    if (lightboxOpen) return;
+    
+    autoplayRef.current = setInterval(() => {
+      setCenterIndex((prev) => (prev + 1) % wallOfFameImages.length);
+    }, 4000);
+
+    return () => {
+      if (autoplayRef.current) clearInterval(autoplayRef.current);
+    };
+  }, [lightboxOpen]);
+
+  // Keyboard navigation for Lightbox
+  useEffect(() => {
+    if (!lightboxOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxOpen(false);
+      if (e.key === "ArrowRight") handleNext();
+      if (e.key === "ArrowLeft") handlePrev();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [lightboxOpen, centerIndex]);
+
+  const handleNext = () => {
+    setCenterIndex((prev) => (prev + 1) % wallOfFameImages.length);
+  };
+
+  const handlePrev = () => {
+    setCenterIndex((prev) => (prev - 1 + wallOfFameImages.length) % wallOfFameImages.length);
+  };
 
   const getIndustryIcon = (industry: string) => {
     switch (industry.toLowerCase()) {
@@ -175,6 +162,76 @@ export default function FeaturedPage() {
         return <Building2 className="w-4 h-4 text-emerald-400" />;
       default:
         return <Trophy className="w-4 h-4 text-gold" />;
+    }
+  };
+
+  // 3D Carousel Offset Math
+  const getOffset = (idx: number) => {
+    let offset = idx - centerIndex;
+    const len = wallOfFameImages.length;
+    if (offset > len / 2) offset -= len;
+    if (offset < -len / 2) offset += len;
+    return offset;
+  };
+
+  const getVariants = (offset: number) => {
+    const xTranslation = isMobile ? 35 : 55; // Percentage offset
+    
+    switch (offset) {
+      case 0:
+        return { 
+          x: "0%", 
+          scale: 1, 
+          zIndex: 30, 
+          opacity: 1, 
+          rotateY: 0, 
+          pointerEvents: "auto" as const 
+        };
+      case -1:
+        return { 
+          x: `-${xTranslation}%`, 
+          scale: 0.8, 
+          zIndex: 20, 
+          opacity: 0.5, 
+          rotateY: 25, 
+          pointerEvents: "auto" as const 
+        };
+      case 1:
+        return { 
+          x: `${xTranslation}%`, 
+          scale: 0.8, 
+          zIndex: 20, 
+          opacity: 0.5, 
+          rotateY: -25, 
+          pointerEvents: "auto" as const 
+        };
+      case -2:
+        return { 
+          x: `-${xTranslation * 1.7}%`, 
+          scale: 0.6, 
+          zIndex: 10, 
+          opacity: 0.2, 
+          rotateY: 45, 
+          pointerEvents: "auto" as const 
+        };
+      case 2:
+        return { 
+          x: `${xTranslation * 1.7}%`, 
+          scale: 0.6, 
+          zIndex: 10, 
+          opacity: 0.2, 
+          rotateY: -45, 
+          pointerEvents: "auto" as const 
+        };
+      default:
+        return { 
+          x: "0%", 
+          scale: 0.4, 
+          zIndex: 0, 
+          opacity: 0, 
+          rotateY: 0, 
+          pointerEvents: "none" as const 
+        };
     }
   };
 
@@ -359,102 +416,102 @@ export default function FeaturedPage() {
         </div>
       </section>
 
-      {/* ── SECTION 4 — WALL OF RECOGNITION (Awards, Milestones & Gallery) ── */}
-      <section className="py-24 bg-charcoal/15 relative">
-        <div className="max-w-[1280px] mx-auto px-6 lg:px-8">
+      {/* ── SECTION 4 — WALL OF FAME (3D Image Carousel & Lightbox) ── */}
+      <section className="py-24 bg-charcoal/15 relative border-b border-glass-border/30">
+        <div className="max-w-[1280px] mx-auto px-6 lg:px-8 relative">
           
-          <div className="text-center max-w-2xl mx-auto mb-20">
-            <span className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">Honors & Milestones</span>
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <span className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">Visual Credibility</span>
             <h2 className="font-[family-name:var(--font-playfair)] text-3xl sm:text-4xl font-bold text-signal-white mt-3">
-              Wall of <span className="text-gold-gradient">Recognition</span>
+              Wall of <span className="text-gold-gradient">Fame</span>
             </h2>
             <p className="text-mist text-xs sm:text-sm mt-3 leading-relaxed font-light">
-              A comprehensive chronicle of our honors, satellite partnerships, and public felicitations across Tamil Nadu.
+              Explore key moments, stage appearances, and network recognitions demonstrating our media presence. Click any active card to view fullscreen.
             </p>
           </div>
 
-          {/* Company Milestone Timeline */}
-          <div className="relative mb-24 max-w-4xl mx-auto">
-            {/* Center connector line */}
-            <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[1px] bg-gradient-to-b from-gold/50 via-gold/15 to-transparent hidden md:block" />
+          {/* 3D Carousel Container */}
+          <div 
+            className="relative h-[250px] sm:h-[400px] flex items-center justify-center overflow-visible mb-10 w-full"
+            style={{ perspective: 1200, transformStyle: "preserve-3d" }}
+          >
+            {wallOfFameImages.map((item, idx) => {
+              const offset = getOffset(idx);
+              const isCenter = offset === 0;
 
-            <div className="space-y-12 md:space-y-16">
-              {milestones.map((ms, index) => {
-                const isEven = index % 2 === 0;
-                return (
-                  <div
-                    key={index}
-                    className={`flex flex-col md:flex-row items-center gap-6 md:gap-12 relative ${
-                      isEven ? "md:flex-row-reverse" : ""
-                    }`}
-                  >
-                    {/* Glowing Node Marker */}
-                    <div className="absolute left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-obsidian border-2 border-gold flex items-center justify-center shadow-[0_0_15px_rgba(201,168,76,0.6)] z-10 hidden md:flex">
-                      <div className="w-1.5 h-1.5 rounded-full bg-gold" />
-                    </div>
-
-                    {/* Left/Right Container */}
-                    <div className="w-full md:w-1/2 flex justify-center md:justify-end px-4">
-                      <div className={`w-full max-w-md bg-charcoal/40 backdrop-blur-md border border-glass-border/80 p-6 rounded-2xl hover:border-gold/25 transition-all text-center md:text-right ${
-                        isEven ? "md:text-left" : ""
-                      }`}>
-                        <span className="text-xl sm:text-2xl font-black text-gold-gradient font-[family-name:var(--font-playfair)]">
-                          {ms.year}
-                        </span>
-                        <h4 className="text-sm sm:text-base font-bold text-signal-white mt-1.5 mb-2">
-                          {ms.title}
-                        </h4>
-                        <p className="text-xs text-mist leading-relaxed font-light">
-                          {ms.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Spacer for other side */}
-                    <div className="hidden md:block w-1/2" />
-                  </div>
-                );
-              })}
-            </div>
+              return (
+                <motion.div
+                  key={idx}
+                  style={{ transformStyle: "preserve-3d" }}
+                  animate={getVariants(offset)}
+                  transition={{ type: "spring", stiffness: 220, damping: 26 }}
+                  onClick={() => {
+                    if (isCenter) {
+                      setLightboxOpen(true);
+                    } else {
+                      setCenterIndex(idx);
+                    }
+                  }}
+                  className={`absolute w-[240px] sm:w-[450px] aspect-[4/3] rounded-2xl overflow-hidden border border-glass-border bg-obsidian cursor-pointer shadow-2xl transition-shadow duration-300 ${
+                    isCenter ? "shadow-gold/15 hover:shadow-gold/25" : "shadow-black/60 pointer-events-auto"
+                  }`}
+                >
+                  <Image
+                    src={item.image}
+                    alt={item.title}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 640px) 240px, 450px"
+                  />
+                  {/* Subtle Dark Vignette & Gold Title Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-6" />
+                  
+                  {isCenter && (
+                    <motion.div 
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="absolute bottom-4 left-6 right-6 text-center z-10 pointer-events-none"
+                    >
+                      <h4 className="font-[family-name:var(--font-playfair)] text-sm sm:text-base font-bold text-signal-white">
+                        {item.title}
+                      </h4>
+                    </motion.div>
+                  )}
+                </motion.div>
+              );
+            })}
           </div>
 
-          {/* Premium Masonry Gallery (Placeholders) */}
-          <h3 className="text-center text-xs font-semibold uppercase tracking-[0.25em] text-gold mb-10">
-            ★ Visual Archive & Ceremonies
-          </h3>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {recognitionGallery.map((ev) => (
-              <div
-                key={ev.id}
-                onClick={() => setActiveItem(ev)}
-                className={`group relative cursor-pointer overflow-hidden rounded-2xl border border-glass-border/90 bg-obsidian/45 flex flex-col justify-end p-6 hover:-translate-y-1 hover:border-gold/30 hover:shadow-[0_10px_30px_rgba(201,168,76,0.08)] transition-all duration-300 ${ev.aspect}`}
+          {/* Carousel Controls & Indicators */}
+          <div className="flex flex-col items-center gap-6 mt-12 relative z-20">
+            {/* Arrows */}
+            <div className="flex items-center gap-4">
+              <button
+                onClick={handlePrev}
+                className="w-10 h-10 rounded-full bg-obsidian border border-glass-border flex items-center justify-center text-gold hover:text-signal-white hover:border-gold/50 transition-all duration-300 cursor-pointer shadow-lg hover:shadow-gold/15"
               >
-                {/* Overlay Shimmer Grid */}
-                <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/60 to-charcoal/20 z-10" />
-                
-                {/* Dynamic abstract visual placeholder representation */}
-                <div className="absolute inset-0 flex items-center justify-center bg-charcoal/20 z-0">
-                  <div className="w-16 h-16 rounded-full bg-gold/[0.03] border border-gold/10 flex items-center justify-center text-gold/30 group-hover:scale-110 group-hover:text-gold/50 transition-all duration-500">
-                    <Sparkles className="w-6 h-6" />
-                  </div>
-                </div>
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                onClick={handleNext}
+                className="w-10 h-10 rounded-full bg-obsidian border border-glass-border flex items-center justify-center text-gold hover:text-signal-white hover:border-gold/50 transition-all duration-300 cursor-pointer shadow-lg hover:shadow-gold/15"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
 
-                <div className="relative z-20">
-                  <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-gold/15 border border-gold/30 text-gold mb-2 inline-block">
-                    {ev.category}
-                  </span>
-                  
-                  <h4 className="text-sm sm:text-base font-bold text-signal-white group-hover:text-gold transition-colors duration-300">
-                    {ev.title}
-                  </h4>
-                  
-                  <p className="text-[11px] text-mist/75 mt-1.5 leading-relaxed line-clamp-2">
-                    {ev.description}
-                  </p>
-                </div>
-              </div>
-            ))}
+            {/* Indicators */}
+            <div className="flex items-center gap-1.5">
+              {wallOfFameImages.map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setCenterIndex(idx)}
+                  className={`h-1.5 rounded-full transition-all duration-350 cursor-pointer ${
+                    centerIndex === idx ? "w-6 bg-gold" : "w-1.5 bg-glass-border hover:bg-gold/40"
+                  }`}
+                />
+              ))}
+            </div>
           </div>
 
         </div>
@@ -477,7 +534,7 @@ export default function FeaturedPage() {
             </h2>
             
             <p className="text-mist text-sm sm:text-base max-w-lg mb-8 leading-relaxed font-light">
-              Join thousands of organizations that have partnered with SS Info TVe to gain visibility, credibility, and statewide audience reach through premium TV features.
+              Join 3,500+ organizations that have partnered with SS Info TVe to gain visibility, credibility, and statewide audience reach through premium TV features.
             </p>
 
             <Link
@@ -490,21 +547,21 @@ export default function FeaturedPage() {
         </div>
       </section>
 
-      {/* Fullscreen Visual Archive Viewer Modal */}
+      {/* Fullscreen Lightbox Modal */}
       <AnimatePresence>
-        {activeItem && (
+        {lightboxOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-obsidian/95 backdrop-blur-md flex items-center justify-center p-6"
+            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-6"
           >
             {/* Modal backdrop closer click handler */}
-            <div className="absolute inset-0 cursor-zoom-out" onClick={() => setActiveItem(null)} />
+            <div className="absolute inset-0 cursor-zoom-out" onClick={() => setLightboxOpen(false)} />
             
             <button
-              onClick={() => setActiveItem(null)}
-              className="absolute top-6 right-6 w-12 h-12 rounded-full bg-charcoal/80 border border-gold/25 flex items-center justify-center text-gold hover:bg-gold/10 hover:border-gold hover:scale-105 transition-all z-10"
+              onClick={() => setLightboxOpen(false)}
+              className="absolute top-6 right-6 w-12 h-12 rounded-full bg-charcoal/80 border border-gold/25 flex items-center justify-center text-gold hover:bg-gold/10 hover:border-gold hover:scale-105 transition-all z-10 cursor-pointer"
               aria-label="Close modal"
             >
               <X className="w-5 h-5" />
@@ -514,30 +571,39 @@ export default function FeaturedPage() {
               initial={{ scale: 0.94, y: 15 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.94, y: 15 }}
-              className="max-w-xl w-full bg-charcoal border border-glass-border p-8 rounded-3xl text-center flex flex-col items-center z-10 relative shadow-2xl"
+              className="relative max-w-4xl w-full aspect-[4/3] bg-charcoal border border-glass-border rounded-3xl overflow-hidden z-10 shadow-2xl flex items-center justify-center"
+              onClick={(e) => e.stopPropagation()}
             >
-              <div className="w-14 h-14 rounded-full bg-gold/[0.05] border border-gold/15 flex items-center justify-center text-gold mb-6">
-                <Sparkles className="w-6 h-6" />
-              </div>
-              
-              <span className="text-[10px] font-bold uppercase tracking-widest text-gold bg-gold/10 px-3 py-1 rounded-full border border-gold/20 mb-3">
-                {activeItem.category}
-              </span>
-              
-              <h3 className="font-[family-name:var(--font-playfair)] text-xl sm:text-2xl font-bold text-signal-white mb-4">
-                {activeItem.title}
-              </h3>
-              
-              <p className="text-mist text-sm leading-relaxed max-w-md mb-8 font-light">
-                {activeItem.description}
-              </p>
-              
+              <Image
+                src={wallOfFameImages[centerIndex].image}
+                alt={wallOfFameImages[centerIndex].title}
+                fill
+                className="object-contain"
+                priority
+                sizes="(max-width: 1024px) 100vw, 900px"
+              />
+
+              {/* Lightbox Controls overlay */}
               <button
-                onClick={() => setActiveItem(null)}
-                className="px-8 py-3 bg-gold-gradient text-obsidian text-xs font-bold uppercase tracking-wider rounded-xl hover:shadow-lg hover:shadow-gold/20 transition-all duration-300"
+                onClick={handlePrev}
+                className="absolute left-6 w-12 h-12 rounded-full bg-black/60 border border-glass-border flex items-center justify-center text-signal-white hover:text-gold hover:bg-black/90 hover:border-gold/30 hover:scale-105 transition-all duration-200 z-20 cursor-pointer"
               >
-                Close Archive View
+                <ChevronLeft className="w-6 h-6" />
               </button>
+
+              <button
+                onClick={handleNext}
+                className="absolute right-6 w-12 h-12 rounded-full bg-black/60 border border-glass-border flex items-center justify-center text-signal-white hover:text-gold hover:bg-black/90 hover:border-gold/30 hover:scale-105 transition-all duration-200 z-20 cursor-pointer"
+              >
+                <ChevronRight className="w-6 h-6" />
+              </button>
+
+              {/* Bottom label */}
+              <div className="absolute bottom-6 left-6 right-6 text-center z-20 bg-black/50 backdrop-blur-sm p-4 rounded-xl max-w-md mx-auto border border-glass-border/30">
+                <h4 className="font-[family-name:var(--font-playfair)] text-sm sm:text-base font-bold text-signal-white">
+                  {wallOfFameImages[centerIndex].title}
+                </h4>
+              </div>
             </motion.div>
           </motion.div>
         )}

@@ -2,6 +2,40 @@
 
 import Image from "next/image";
 
+function FacebookIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    </svg>
+  );
+}
+
+function LinkedinIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect x="2" y="9" width="4" height="12" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
+
 function YoutubeIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -90,6 +124,22 @@ export default function Footer() {
                 className="w-8 h-8 rounded-full border border-gold/25 flex items-center justify-center text-gold hover:text-signal-white hover:border-gold hover:bg-gold/10 hover:shadow-[0_0_15px_rgba(201,168,76,0.2)] hover:-translate-y-0.5 transition-all duration-300"
               >
                 <InstagramIcon className="w-4 h-4" />
+              </a>
+              <a
+                href="https://facebook.com/ssinfotve"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-8 h-8 rounded-full border border-gold/25 flex items-center justify-center text-gold hover:text-signal-white hover:border-gold hover:bg-gold/10 hover:shadow-[0_0_15px_rgba(201,168,76,0.2)] hover:-translate-y-0.5 transition-all duration-300"
+              >
+                <FacebookIcon className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/ln-gokul-b-59377431a/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-8 h-8 rounded-full border border-gold/25 flex items-center justify-center text-gold hover:text-signal-white hover:border-gold hover:bg-gold/10 hover:shadow-[0_0_15px_rgba(201,168,76,0.2)] hover:-translate-y-0.5 transition-all duration-300"
+              >
+                <LinkedinIcon className="w-4 h-4" />
               </a>
             </div>
           </div>
