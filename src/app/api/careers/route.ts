@@ -1,11 +1,20 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { sendEmail, getApplicationEmailHtml } from "@/lib/email";
-import { writeFile, mkdir } from "fs/promises";
-import path from "path";
+import { sendEmail, getApplicationEmailHtml, getApplicationConfirmationEmailHtml } from "@/lib/email";
+import { getClientIp, checkRateLimit } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
   try {
+    // 1. Rate Limiting Check
+    const ip = getClientIp(req);
+    const rateLimit = checkRateLimit(ip, "careers");
+    if (!rateLimit.success) {
+      return NextResponse.json(
+        { error: "Too many submissions. Please try again after 10 minutes." },
+        { status: 429 }
+      );
+    }
+
     const formData = await req.formData();
     const fullName = formData.get("fullName") as string;
     const email = formData.get("email") as string;
@@ -51,105 +60,86 @@ export async function POST(req: Request) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    let savedToDb = false;
-    let resumeUrlOrPath = "";
-    let dbError = "";
-
     const supabaseAdmin = getSupabaseAdmin();
     const hasCredentials = 
       process.env.NEXT_PUBLIC_SUPABASE_URL && 
       !process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder-project-id");
 
+    if (!hasCredentials) {
+      return NextResponse.json(
+        { error: "Supabase connection is not configured." },
+        { status: 500 }
+      );
+    }
+
     const sanitizedFileName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
 
-    if (hasCredentials) {
+    // Upload file to Supabase storage 'resumes' bucket
+    // (Service Role client bypasses policies and can write directly)
+    const { data: storageData, error: storageError } = await supabaseAdmin.storage
+      .from("resumes")
+      .upload(sanitizedFileName, buffer, {
+        contentType: "application/pdf",
+        upsert: true,
+      });
+
+    if (storageError) {
+      console.error("Supabase resumes upload error:", storageError.message);
+      return NextResponse.json(
+        { error: `Resume upload failed: ${storageError.message}` },
+        { status: 500 }
+      );
+    }
+
+    // Insert application record into database
+    const { data: dbData, error: dbInsertError } = await supabaseAdmin
+      .from("job_applications")
+      .insert([
+        {
+          full_name: fullName,
+          email,
+          phone,
+          position,
+          resume_path: storageData.path,
+          status: "New",
+        },
+      ])
+      .select("id, created_at")
+      .single();
+
+    if (dbInsertError) {
+      console.error("Supabase job_applications insert error:", dbInsertError.message);
+      // Attempt clean up of uploaded file
       try {
-        // Upload file to Supabase storage 'resumes' bucket
-        // (Service Role client bypasses policies and can write directly)
-        const { data: storageData, error: storageError } = await supabaseAdmin.storage
-          .from("resumes")
-          .upload(sanitizedFileName, buffer, {
-            contentType: "application/pdf",
-            upsert: true,
-          });
-
-        if (storageError) {
-          dbError = `Storage upload failed: ${storageError.message}`;
-        } else {
-          // Store the path inside the bucket
-          resumeUrlOrPath = storageData.path;
-
-          // Insert application record into database
-          const { error: dbInsertError } = await supabaseAdmin
-            .from("job_applications")
-            .insert([
-              {
-                full_name: fullName,
-                email,
-                phone,
-                position,
-                resume_path: resumeUrlOrPath,
-                status: "New",
-              },
-            ]);
-
-          if (dbInsertError) {
-            dbError = `Database insert failed: ${dbInsertError.message}`;
-          } else {
-            savedToDb = true;
-          }
-        }
-      } catch (err: any) {
-        dbError = err.message || String(err);
+        await supabaseAdmin.storage.from("resumes").remove([storageData.path]);
+      } catch (cleanupErr) {
+        console.error("Failed to clean up uploaded resume after DB insert failure:", cleanupErr);
       }
+      return NextResponse.json(
+        { error: `Database submission failed: ${dbInsertError.message}` },
+        { status: 500 }
+      );
     }
 
-    // Fallback to local file saving (for local mock testing when credentials are not configured)
-    const localResumesDir = path.join(process.cwd(), "public", "uploads", "resumes");
-    await mkdir(localResumesDir, { recursive: true });
-    
-    // Save PDF file locally
-    const localFilePath = path.join(localResumesDir, sanitizedFileName);
-    await writeFile(localFilePath, buffer);
-    
-    // If not saved to Supabase, set local path as resume URL
-    if (!savedToDb) {
-      resumeUrlOrPath = `/uploads/resumes/${sanitizedFileName}`;
+    // Generate signed URL for resume with 7 days validity for recruitment email
+    let resumeDownloadUrl = "";
+    try {
+      const { data: signedData, error: signedError } = await supabaseAdmin.storage
+        .from("resumes")
+        .createSignedUrl(storageData.path, 60 * 60 * 24 * 7);
+      
+      if (!signedError && signedData) {
+        resumeDownloadUrl = signedData.signedUrl;
+      }
+    } catch (urlErr) {
+      console.error("Failed to generate signed URL for email:", urlErr);
     }
 
-    // Save job application details locally
-    const localAppsDir = path.join(process.cwd(), "applications");
-    await mkdir(localAppsDir, { recursive: true });
-
-    const appId = `APP-${Date.now()}`;
-    const applicationData = {
-      id: appId,
-      fullName,
-      email,
-      phone,
-      position,
-      resumeUrl: resumeUrlOrPath,
-      localFilePath: `/uploads/resumes/${sanitizedFileName}`,
-      submittedAt: new Date().toISOString(),
-      status: "New",
-      savedToDb,
-      dbError: dbError || undefined,
-    };
-
-    const filename = `${appId}.json`;
-    await writeFile(
-      path.join(localAppsDir, filename),
-      JSON.stringify(applicationData, null, 2)
-    );
-
-    // Send email notification to ssinfotve@gmail.com
-    // Use either the local path (for local testing) or signed URL if saved to db
-    const origin = req.headers.get("origin") || "http://localhost:3000";
-    const resumeDownloadUrl = savedToDb 
-      ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/sign/resumes/${resumeUrlOrPath}`
-      : `${origin}${resumeUrlOrPath}`;
-
-    const emailHtml = getApplicationEmailHtml({
+    // 2. Send Admin Notification Email
+    const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || "ssinfotve@gmail.com";
+    const adminEmailHtml = getApplicationEmailHtml({
+      applicationId: dbData.id,
+      submittedAt: dbData.created_at,
       fullName,
       email,
       phone,
@@ -157,19 +147,37 @@ export async function POST(req: Request) {
       resumeUrl: resumeDownloadUrl,
     });
 
-    await sendEmail({
-      to: "ssinfotve@gmail.com",
-      subject: `New Job Application: ${fullName} — ${position}`,
-      html: emailHtml,
+    try {
+      await sendEmail({
+        to: adminEmail,
+        subject: `New Job Application: ${fullName} — ${position}`,
+        html: adminEmailHtml,
+      });
+    } catch (emailErr) {
+      console.error("Failed to send admin application email notification:", emailErr);
+    }
+
+    // 3. Send Candidate Confirmation Email
+    const confirmationEmailHtml = getApplicationConfirmationEmailHtml({
+      fullName,
+      position,
     });
+
+    try {
+      await sendEmail({
+        to: email,
+        subject: `Application Received: ${position} — SS Info TVe`,
+        html: confirmationEmailHtml,
+      });
+    } catch (emailErr) {
+      console.error("Failed to send candidate confirmation email:", emailErr);
+    }
 
     return NextResponse.json({
       success: true,
-      message: savedToDb
-        ? "Application submitted and saved to database successfully."
-        : "Application submitted and stored locally (local mock mode).",
-      id: appId,
-      savedToDb,
+      message: "Application submitted and saved to database successfully.",
+      id: dbData.id,
+      savedToDb: true,
       resumeUrl: resumeDownloadUrl,
     });
   } catch (error) {

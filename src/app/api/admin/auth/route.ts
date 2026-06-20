@@ -1,6 +1,25 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { signSession } from "@/lib/auth";
+import { signSession, getSessionDurationSec, isAuthenticated } from "@/lib/auth";
+
+export async function GET() {
+  try {
+    const isAuth = await isAuthenticated();
+    if (!isAuth) {
+      return NextResponse.json(
+        { authenticated: false, error: "Session expired or invalid." },
+        { status: 401 }
+      );
+    }
+    return NextResponse.json({ authenticated: true });
+  } catch (error) {
+    console.error("Admin session verification error:", error);
+    return NextResponse.json(
+      { error: "Internal server error." },
+      { status: 500 }
+    );
+  }
+}
 
 export async function POST(req: Request) {
   try {
@@ -14,9 +33,10 @@ export async function POST(req: Request) {
       );
     }
 
+    const durationSec = getSessionDurationSec();
     const payload = {
       role: "admin",
-      exp: Date.now() + 1000 * 60 * 60 * 24, // 24 hours
+      exp: Date.now() + durationSec * 1000,
     };
 
     const token = signSession(payload);
@@ -27,7 +47,7 @@ export async function POST(req: Request) {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
-      maxAge: 60 * 60 * 24, // 24 hours
+      maxAge: durationSec,
       path: "/",
     });
 

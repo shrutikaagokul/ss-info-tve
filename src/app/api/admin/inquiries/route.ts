@@ -1,43 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { readdir, readFile, writeFile } from "fs/promises";
-import path from "path";
-
-// Fetch local inquiries as a fallback
-async function getLocalInquiries() {
-  const inquiriesDir = path.join(process.cwd(), "inquiries");
-  try {
-    const files = await readdir(inquiriesDir);
-    const inquiries = [];
-    for (const file of files) {
-      if (file.endsWith(".json")) {
-        const content = await readFile(path.join(inquiriesDir, file), "utf8");
-        inquiries.push(JSON.parse(content));
-      }
-    }
-    // Sort descending by submittedAt
-    return inquiries.sort(
-      (a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()
-    );
-  } catch {
-    return [];
-  }
-}
-
-// Update local inquiry status as a fallback
-async function updateLocalInquiry(id: string, status: string) {
-  const filePath = path.join(process.cwd(), "inquiries", `${id}.json`);
-  try {
-    const content = await readFile(filePath, "utf8");
-    const data = JSON.parse(content);
-    data.status = status;
-    await writeFile(filePath, JSON.stringify(data, null, 2));
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 export async function GET() {
   // Check auth
@@ -50,38 +13,43 @@ export async function GET() {
     process.env.NEXT_PUBLIC_SUPABASE_URL && 
     !process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder-project-id");
 
-  if (hasCredentials) {
-    try {
-      const { data, error } = await supabaseAdmin
-        .from("inquiries")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (!error) {
-        // Map to uniform structure
-        const mappedData = data.map((item: any) => ({
-          id: item.id,
-          name: item.name,
-          organization: item.organization,
-          email: item.email,
-          phone: item.phone,
-          industry: item.industry,
-          message: item.message,
-          submittedAt: item.created_at,
-          status: item.status,
-          savedToDb: true,
-        }));
-        return NextResponse.json({ success: true, inquiries: mappedData });
-      }
-      console.error("Supabase inquiries fetch error:", error.message);
-    } catch (err) {
-      console.error("Supabase inquiries query error:", err);
-    }
+  if (!hasCredentials) {
+    return NextResponse.json({ error: "Supabase connection is not configured." }, { status: 500 });
   }
 
-  // Fallback to local files
-  const localData = await getLocalInquiries();
-  return NextResponse.json({ success: true, inquiries: localData, mock: true });
+  try {
+    const { data, error } = await supabaseAdmin
+      .from("inquiries")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Supabase inquiries fetch error:", error.message);
+      return NextResponse.json({ error: `Database fetch failed: ${error.message}` }, { status: 500 });
+    }
+
+    if (!data) {
+      return NextResponse.json({ success: true, inquiries: [] });
+    }
+
+    // Map to uniform structure
+    const mappedData = data.map((item: any) => ({
+      id: item.id,
+      name: item.name,
+      organization: item.organization,
+      email: item.email,
+      phone: item.phone,
+      industry: item.industry,
+      message: item.message,
+      submittedAt: item.created_at,
+      status: item.status,
+      savedToDb: true,
+    }));
+    return NextResponse.json({ success: true, inquiries: mappedData });
+  } catch (err) {
+    console.error("Supabase inquiries query error:", err);
+    return NextResponse.json({ error: "Internal server error during query." }, { status: 500 });
+  }
 }
 
 export async function PATCH(req: Request) {
@@ -108,38 +76,25 @@ export async function PATCH(req: Request) {
       process.env.NEXT_PUBLIC_SUPABASE_URL && 
       !process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder-project-id");
 
-    let updatedInDb = false;
-
-    if (hasCredentials) {
-      try {
-        const { error } = await supabaseAdmin
-          .from("inquiries")
-          .update({ status })
-          .eq("id", id);
-
-        if (!error) {
-          updatedInDb = true;
-        } else {
-          console.error("Supabase update error:", error.message);
-        }
-      } catch (err) {
-        console.error("Supabase update query error:", err);
-      }
+    if (!hasCredentials) {
+      return NextResponse.json({ error: "Supabase connection is not configured." }, { status: 500 });
     }
 
-    // Always attempt local file updates as a fallback/mirror
-    const updatedLocally = await updateLocalInquiry(id, status);
+    const { error } = await supabaseAdmin
+      .from("inquiries")
+      .update({ status })
+      .eq("id", id);
 
-    if (updatedInDb || updatedLocally) {
-      return NextResponse.json({
-        success: true,
-        message: "Status updated successfully.",
-        updatedInDb,
-        updatedLocally,
-      });
+    if (error) {
+      console.error("Supabase update error:", error.message);
+      return NextResponse.json({ error: `Database update failed: ${error.message}` }, { status: 500 });
     }
 
-    return NextResponse.json({ error: "Failed to update status." }, { status: 500 });
+    return NextResponse.json({
+      success: true,
+      message: "Status updated successfully.",
+      updatedInDb: true,
+    });
   } catch (error) {
     console.error("Inquiry status update error:", error);
     return NextResponse.json({ error: "Internal server error." }, { status: 500 });

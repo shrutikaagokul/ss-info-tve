@@ -78,7 +78,7 @@ export default function CareersPage() {
                 className="bg-charcoal/30 border border-glass-border p-6 sm:p-8 rounded-2xl relative group hover:border-gold/25 transition-all duration-300 shadow-lg shadow-black/10 flex flex-col justify-between"
               >
                 <div className="sweep-effect" />
-                
+
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
                     <h4 className="text-lg font-bold text-signal-white group-hover:text-gold transition-colors">
@@ -189,7 +189,7 @@ export default function CareersPage() {
                       name="phone"
                       required
                       className="w-full px-4 py-3 bg-obsidian border border-glass-border rounded-xl text-sm text-signal-white placeholder-mist/30 focus:border-gold/50 focus:outline-none transition-colors"
-                      placeholder="98415 63783"
+                      placeholder="98765 43210"
                     />
                   </div>
                 </div>
@@ -266,7 +266,7 @@ export default function CareersPage() {
               Why Join <span className="text-gold-gradient">SS Info TVe?</span>
             </h2>
           </div>
-          
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
             {[
               {
@@ -290,8 +290,8 @@ export default function CareersPage() {
                 desc: "Have the opportunity to contribute directly to statewide television features that reach millions."
               }
             ].map((benefit, idx) => (
-              <div 
-                key={idx} 
+              <div
+                key={idx}
                 className="group relative bg-charcoal/30 border border-glass-border/70 p-6 rounded-2xl hover:border-gold/30 hover:shadow-[0_0_20px_rgba(201,168,76,0.04)] transition-all duration-300 flex flex-col justify-between"
               >
                 <div className="sweep-effect" />

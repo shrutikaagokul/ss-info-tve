@@ -9,11 +9,28 @@ interface EmailParams {
   html: string;
 }
 
+function formatEmailDate(dateStr: string) {
+  try {
+    const date = new Date(dateStr);
+    return date.toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZoneName: "short"
+    });
+  } catch {
+    return dateStr;
+  }
+}
+
 export async function sendEmail({ to, subject, html }: EmailParams) {
   if (resend) {
     try {
+      const fromEmail = process.env.RESEND_FROM_EMAIL || "SS Info TVe <noreply@ssinfotve.com>";
       const response = await resend.emails.send({
-        from: "SS Info TVe <noreply@ssinfotve.com>",
+        from: fromEmail,
         to,
         subject,
         html,
@@ -38,6 +55,8 @@ export async function sendEmail({ to, subject, html }: EmailParams) {
 }
 
 export function getInquiryEmailHtml(inquiry: {
+  inquiryId: string;
+  submittedAt: string;
   name: string;
   organization: string;
   email: string;
@@ -52,7 +71,15 @@ export function getInquiryEmailHtml(inquiry: {
       
       <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
         <tr style="border-bottom: 1px solid #1f2833;">
-          <td style="padding: 12px 0; font-weight: bold; color: #c9a84c; width: 150px;">Name:</td>
+          <td style="padding: 12px 0; font-weight: bold; color: #c9a84c; width: 150px;">Inquiry ID:</td>
+          <td style="padding: 12px 0; color: #ffffff; font-family: monospace;">${inquiry.inquiryId}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #1f2833;">
+          <td style="padding: 12px 0; font-weight: bold; color: #c9a84c;">Submitted At:</td>
+          <td style="padding: 12px 0; color: #ffffff;">${formatEmailDate(inquiry.submittedAt)}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #1f2833;">
+          <td style="padding: 12px 0; font-weight: bold; color: #c9a84c;">Name:</td>
           <td style="padding: 12px 0; color: #ffffff;">${inquiry.name}</td>
         </tr>
         <tr style="border-bottom: 1px solid #1f2833;">
@@ -86,6 +113,8 @@ export function getInquiryEmailHtml(inquiry: {
 }
 
 export function getApplicationEmailHtml(application: {
+  applicationId: string;
+  submittedAt: string;
   fullName: string;
   email: string;
   phone: string;
@@ -99,7 +128,15 @@ export function getApplicationEmailHtml(application: {
       
       <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
         <tr style="border-bottom: 1px solid #1f2833;">
-          <td style="padding: 12px 0; font-weight: bold; color: #c9a84c; width: 150px;">Candidate Name:</td>
+          <td style="padding: 12px 0; font-weight: bold; color: #c9a84c; width: 150px;">Application ID:</td>
+          <td style="padding: 12px 0; color: #ffffff; font-family: monospace;">${application.applicationId}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #1f2833;">
+          <td style="padding: 12px 0; font-weight: bold; color: #c9a84c;">Submitted At:</td>
+          <td style="padding: 12px 0; color: #ffffff;">${formatEmailDate(application.submittedAt)}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #1f2833;">
+          <td style="padding: 12px 0; font-weight: bold; color: #c9a84c;">Candidate Name:</td>
           <td style="padding: 12px 0; color: #ffffff;">${application.fullName}</td>
         </tr>
         <tr style="border-bottom: 1px solid #1f2833;">
@@ -124,6 +161,43 @@ export function getApplicationEmailHtml(application: {
       
       <div style="margin-top: 40px; text-align: center; font-size: 12px; color: #667890; border-top: 1px solid #1f2833; padding-top: 20px;">
         Sent automatically by SS Info TVe Careers Backend.
+      </div>
+    </div>
+  `;
+}
+
+export function getInquiryConfirmationEmailHtml(inquiry: {
+  name: string;
+  organization: string;
+  industry: string;
+}) {
+  return `
+    <div style="font-family: Arial, sans-serif; background-color: #0b0c10; color: #ffffff; padding: 40px; border-radius: 8px; max-width: 600px; margin: 0 auto; border: 1px solid #c9a84c;">
+      <h2 style="color: #c9a84c; border-bottom: 2px solid #c9a84c; padding-bottom: 10px; font-family: 'Playfair Display', Georgia, serif;">Thank You for Reaching Out</h2>
+      <p style="font-size: 16px; color: #a4b3c6; line-height: 1.6;">Hello ${inquiry.name},</p>
+      <p style="font-size: 14px; color: #ffffff; line-height: 1.6;">We have received your feature inquiry for <strong>${inquiry.organization}</strong> (Category: ${inquiry.industry}).</p>
+      <p style="font-size: 14px; color: #ffffff; line-height: 1.6;">Our media coordination team is reviewing your request and will contact you within 24 hours to schedule your television consultation.</p>
+      <p style="font-size: 14px; color: #ffffff; line-height: 1.6;">Best regards,<br>The SS Info TVe Team</p>
+      <div style="margin-top: 40px; text-align: center; font-size: 12px; color: #667890; border-top: 1px solid #1f2833; padding-top: 20px;">
+        This is an automated confirmation of your submission. Please do not reply directly to this email.
+      </div>
+    </div>
+  `;
+}
+
+export function getApplicationConfirmationEmailHtml(application: {
+  fullName: string;
+  position: string;
+}) {
+  return `
+    <div style="font-family: Arial, sans-serif; background-color: #0b0c10; color: #ffffff; padding: 40px; border-radius: 8px; max-width: 600px; margin: 0 auto; border: 1px solid #c9a84c;">
+      <h2 style="color: #c9a84c; border-bottom: 2px solid #c9a84c; padding-bottom: 10px; font-family: 'Playfair Display', Georgia, serif;">Application Received</h2>
+      <p style="font-size: 16px; color: #a4b3c6; line-height: 1.6;">Hello ${application.fullName},</p>
+      <p style="font-size: 14px; color: #ffffff; line-height: 1.6;">Thank you for applying to SS Info TVe for the position of <strong>${application.position}</strong>.</p>
+      <p style="font-size: 14px; color: #ffffff; line-height: 1.6;">Our recruitment team will review your profile and resume. If your qualifications match our requirements, we will get in touch with you shortly to schedule an interview.</p>
+      <p style="font-size: 14px; color: #ffffff; line-height: 1.6;">Best regards,<br>The SS Info TVe Recruitment Team</p>
+      <div style="margin-top: 40px; text-align: center; font-size: 12px; color: #667890; border-top: 1px solid #1f2833; padding-top: 20px;">
+        This is an automated confirmation of your submission. Please do not reply directly to this email.
       </div>
     </div>
   `;

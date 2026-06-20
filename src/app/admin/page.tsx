@@ -54,6 +54,25 @@ export default function AdminPage() {
     checkAuthAndLoad();
   }, []);
 
+  // Periodic background session check for automatic logout
+  useEffect(() => {
+    if (isAuthenticated) {
+      const interval = setInterval(async () => {
+        try {
+          const res = await fetch("/api/admin/auth");
+          if (res.status === 401) {
+            setIsAuthenticated(false);
+            setInquiries([]);
+            setApplications([]);
+          }
+        } catch (err) {
+          console.error("Session verification background check error:", err);
+        }
+      }, 15000); // Check every 15 seconds
+      return () => clearInterval(interval);
+    }
+  }, [isAuthenticated]);
+
   async function checkAuthAndLoad() {
     setLoadingData(true);
     try {
@@ -61,6 +80,8 @@ export default function AdminPage() {
       if (res.status === 401) {
         setIsAuthenticated(false);
         setLoadingData(false);
+        setInquiries([]);
+        setApplications([]);
         return;
       }
       
@@ -71,6 +92,12 @@ export default function AdminPage() {
         
         // Fetch applications as well
         const appRes = await fetch("/api/admin/applications");
+        if (appRes.status === 401) {
+          setIsAuthenticated(false);
+          setInquiries([]);
+          setApplications([]);
+          return;
+        }
         if (appRes.ok) {
           const appData = await appRes.json();
           setApplications(appData.applications || []);
@@ -143,6 +170,13 @@ export default function AdminPage() {
         body: JSON.stringify({ id, status }),
       });
 
+      if (res.status === 401) {
+        setIsAuthenticated(false);
+        setInquiries([]);
+        setApplications([]);
+        return;
+      }
+
       if (res.ok) {
         setInquiries(prev => 
           prev.map(inq => inq.id === id ? { ...inq, status: status as any } : inq)
@@ -169,6 +203,13 @@ export default function AdminPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status }),
       });
+
+      if (res.status === 401) {
+        setIsAuthenticated(false);
+        setInquiries([]);
+        setApplications([]);
+        return;
+      }
 
       if (res.ok) {
         setApplications(prev => 
