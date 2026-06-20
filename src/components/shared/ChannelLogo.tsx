@@ -28,6 +28,9 @@ export default function ChannelLogo({
     "tamilan-tv",
     "murasu-tv",
     "chithiram-tv",
+    "win-tv",
+    "malai-murasu-tv",
+    "vasanth-tv",
   ];
 
   const hasLogo = KNOWN_LOGOS.includes(slug);

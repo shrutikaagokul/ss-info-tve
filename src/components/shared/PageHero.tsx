@@ -9,14 +9,25 @@ interface PageHeroProps {
   highlight?: string;
   subtitle?: string;
   breadcrumbs?: { label: string; href: string }[];
+  bgImage?: string;
 }
 
-export default function PageHero({ label, title, highlight, subtitle, breadcrumbs }: PageHeroProps) {
+export default function PageHero({ label, title, highlight, subtitle, breadcrumbs, bgImage }: PageHeroProps) {
   return (
     <section className="relative pt-40 pb-20 lg:pt-48 lg:pb-28 bg-obsidian overflow-hidden">
       {/* Background elements */}
       <div className="absolute inset-0">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-[radial-gradient(ellipse_at_top,rgba(201,168,76,0.06)_0%,transparent_70%)] pointer-events-none" />
+        {bgImage && (
+          <>
+            <div 
+              className="absolute inset-0 bg-cover bg-center select-none pointer-events-none opacity-15 filter blur-[3px]"
+              style={{ backgroundImage: `url(${bgImage})` }}
+            />
+            {/* Smooth mask to obsidian bottom */}
+            <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-black/85 to-black/90 pointer-events-none" />
+          </>
+        )}
         <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
       </div>
 

@@ -23,7 +23,7 @@ const featured = [
   },
   {
     org: "TVS Industries",
-    industry: "Manufacturing",
+    industry: "Industry",
     channel: "Thanthi TV",
     image: "/assets/gallery-production.png",
     desc: "Behind the scenes of industrial innovation and manufacturing leadership.",
@@ -55,7 +55,7 @@ const featured = [
   },
   {
     org: "TechnoSoft Solutions",
-    industry: "Business",
+    industry: "Startups & Entrepreneurs",
     channel: "Zee Tamil",
     image: "/assets/gallery-production.png",
     desc: "Startup success story aired across major Tamil television networks.",
@@ -66,9 +66,12 @@ const featured = [
 const industryColors: Record<string, string> = {
   Healthcare: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
   Education: "bg-blue-500/15 text-blue-400 border-blue-500/30",
-  Manufacturing: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+  Industry: "bg-amber-500/15 text-amber-400 border-amber-500/30",
   "Real Estate": "bg-purple-500/15 text-purple-400 border-purple-500/30",
-  Business: "bg-cyan-500/15 text-cyan-400 border-cyan-500/30",
+  "Startups & Entrepreneurs": "bg-cyan-500/15 text-cyan-400 border-cyan-500/30",
+  Agriculture: "bg-lime-500/15 text-lime-400 border-lime-500/30",
+  Beauty: "bg-pink-500/15 text-pink-400 border-pink-500/30",
+  Hospitality: "bg-rose-500/15 text-rose-400 border-rose-500/30",
 };
 
 export default function FeaturedOnTV() {
@@ -215,7 +218,7 @@ export default function FeaturedOnTV() {
           className="text-center mt-12"
         >
           <a
-            href="#"
+            href="/featured"
             className="inline-flex items-center gap-2 px-8 py-3 border border-gold/30 text-gold font-medium rounded-full hover:bg-gold/10 hover:border-gold transition-all duration-300 text-sm group"
           >
             View All Featured Organizations

@@ -58,24 +58,24 @@ const journeySteps = [
 
 const faqs = [
   {
-    question: "How long does the complete television production process take?",
-    answer: "Typically, the process takes 3 to 4 weeks from the initial discovery consultation to the final television broadcast. This includes scripting, planning, on-site filming, editing, channel approvals, and broadcast scheduling.",
-  },
-  {
-    question: "Does my organization need to prepare scripts or speakers?",
-    answer: "Our media team prepares complete interview drafts, talk tracks, and segment scripts. We conduct preparatory briefings with your speakers to ensure they are comfortable and articulate on camera.",
+    question: "What services does SS Info TVe provide?",
+    answer: "We help businesses, institutions, hospitals, colleges, builders, and entrepreneurs gain visibility through professional television features, interviews, promotional broadcasts, and media coverage across Tamil Nadu.",
   },
   {
     question: "Which television channels will broadcast our story?",
-    answer: "We partner with Tamil Nadu's leading networks—including Sun TV, Vijay TV, Jaya TV, Kalaignar TV, and more. The specific channel is selected based on your industry, target audience, and campaign objectives.",
+    answer: "We work with established Tamil Nadu television networks, including News 7 Tamil, to showcase businesses, institutions, organizations, and success stories to audiences across the state. Channel selection is based on the nature of the feature and broadcast requirements.",
   },
   {
-    question: "Can we use the broadcast footage on our own digital channels?",
-    answer: "Yes. After the television broadcast, we deliver high-definition digital master files of your feature. You own the digital rights to host the video on your website, social media, and client campaigns.",
+    question: "How long does the production and broadcast process take?",
+    answer: "Most projects are completed within 2 to 4 weeks, including planning, filming, editing, approvals, and television scheduling.",
   },
   {
-    question: "Is the production filmed on-site at our location?",
-    answer: "Yes, our professional film crew travels directly to your facilities (hospitals, university campuses, manufacturing plants, offices) to film interviews, operational footage, and local highlights.",
+    question: "Do you film at our location?",
+    answer: "Yes. Our production team travels to your location to capture interviews, facilities, operations, success stories, and supporting visuals that best represent your organization.",
+  },
+  {
+    question: "Can we use the television feature for marketing?",
+    answer: "Absolutely. After broadcast, you receive digital copies that can be used on websites, social media, presentations, advertisements, and other marketing channels.",
   },
 ];
 
@@ -127,7 +127,7 @@ export default function ProcessPage() {
 
               return (
                 <div key={step.num} className="grid grid-cols-[1fr_100px_1fr] items-center min-h-[220px] relative">
-                  
+
                   {/* Left column card */}
                   {isLeft ? (
                     <motion.div
@@ -255,7 +255,7 @@ export default function ProcessPage() {
                   <div className="absolute left-[-42px] top-6 w-8 h-8 rounded-full bg-charcoal border border-gold flex items-center justify-center text-gold">
                     <IconComp className="w-3.5 h-3.5" />
                   </div>
-                  
+
                   <span className="text-[10px] font-mono font-bold text-gold tracking-widest uppercase">Step {step.num}</span>
                   <h3 className="text-sm font-bold text-signal-white mt-1">
                     {step.title}
@@ -329,9 +329,8 @@ export default function ProcessPage() {
                   >
                     <span className="text-sm font-bold text-signal-white pr-4">{faq.question}</span>
                     <ChevronDown
-                      className={`w-4 h-4 text-gold transition-transform duration-300 flex-shrink-0 ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
+                      className={`w-4 h-4 text-gold transition-transform duration-300 flex-shrink-0 ${isOpen ? "rotate-180" : ""
+                        }`}
                     />
                   </button>
 

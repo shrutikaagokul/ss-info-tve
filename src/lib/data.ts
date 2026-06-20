@@ -51,6 +51,7 @@ export interface Video {
   year: string;
   thumbnail: string;
   youtubeUrl: string;
+  duration?: string;
 }
 
 export interface CareerPosition {
@@ -85,120 +86,88 @@ export const industries: Industry[] = [
     slug: "healthcare",
     icon: "Heart",
     tagline: "Showcasing Medical Excellence on Television",
-    description: "Hospitals, clinics, and wellness organizations",
-    longDescription: "We help hospitals, clinics, and healthcare organizations across Tamil Nadu gain statewide television visibility. From showcasing advanced medical infrastructure to featuring expert doctor interviews, SS Info TVe creates compelling television features that build patient trust and institutional credibility.",
-    stats: [
-      { label: "Hospitals Featured", value: "800+" },
-      { label: "Doctor Interviews", value: "2000+" },
-      { label: "Health Campaigns", value: "500+" },
-    ],
-    featuredOrgs: ["Apollo Hospitals", "Kumaran Hospital", "Chennai Medical Foundation", "MIOT International", "Fortis Malar"],
-    image: "/assets/gallery-hospital.png",
+    description: "Hospitals, clinics, and medical organizations",
+    longDescription: "We help hospitals, clinics, and healthcare organizations across Tamil Nadu gain statewide television visibility. From showcasing advanced medical infrastructure to featuring expert doctor interviews, SS Info TVe creates compelling television features that build patient trust and credibility.",
+    stats: [],
+    featuredOrgs: [],
+    image: "/assets/healthcare-editorial.png",
   },
   {
     name: "Education",
     slug: "education",
     icon: "GraduationCap",
     tagline: "Empowering Academic Institutions Through Television",
-    description: "Universities, schools, and academic institutions",
+    description: "Universities, schools, and educational institutions",
     longDescription: "Educational institutions trust SS Info TVe to showcase their academic excellence, campus facilities, placement records, and research achievements. Our television features help universities, colleges, and schools attract students and build statewide recognition.",
-    stats: [
-      { label: "Institutions Featured", value: "1200+" },
-      { label: "Campus Tours Broadcast", value: "800+" },
-      { label: "Education Campaigns", value: "400+" },
-    ],
-    featuredOrgs: ["SRM University", "VIT University", "Kumaraguru College of Technology", "Anna University", "Loyola College"],
-    image: "/assets/gallery-campus.png",
-  },
-  {
-    name: "Manufacturing",
-    slug: "manufacturing",
-    icon: "Factory",
-    tagline: "Industrial Leadership on Screen",
-    description: "Industrial leaders and production facilities",
-    longDescription: "Tamil Nadu's manufacturing sector gains massive visibility through SS Info TVe television features. We document industrial innovation, production capabilities, and corporate leadership stories that reach millions of viewers across the state.",
-    stats: [
-      { label: "Industries Featured", value: "600+" },
-      { label: "Factory Tours", value: "300+" },
-      { label: "Corporate Profiles", value: "450+" },
-    ],
-    featuredOrgs: ["TVS Industries", "Lakshmi Mills Company", "Ashok Leyland", "India Cements", "Tube Investments"],
-    image: "/assets/gallery-production.png",
-  },
-  {
-    name: "Real Estate",
-    slug: "real-estate",
-    icon: "Building2",
-    tagline: "Premium Property Showcases on Television",
-    description: "Developers, builders, and property groups",
-    longDescription: "Real estate developers and builders leverage SS Info TVe to showcase premium property projects, residential complexes, and commercial developments to millions of potential buyers across Tamil Nadu through strategic television features.",
-    stats: [
-      { label: "Projects Featured", value: "400+" },
-      { label: "Property Tours", value: "250+" },
-      { label: "Builder Profiles", value: "200+" },
-    ],
-    featuredOrgs: ["Casagrand Builders", "Radiance Realty", "Alliance Group", "TVH", "Olympia Group"],
-    image: "/assets/gallery-event.png",
-  },
-  {
-    name: "Government & NGO",
-    slug: "government",
-    icon: "Landmark",
-    tagline: "Public Service Stories on Television",
-    description: "Public institutions and social organizations",
-    longDescription: "Government bodies, NGOs, and social organizations partner with SS Info TVe to communicate public initiatives, welfare programs, and community impact stories through television broadcasts that reach every corner of Tamil Nadu.",
-    stats: [
-      { label: "Govt. Features", value: "300+" },
-      { label: "NGO Profiles", value: "200+" },
-      { label: "Public Campaigns", value: "350+" },
-    ],
-    featuredOrgs: ["Tamil Nadu Government", "UNICEF Tamil Nadu", "CII Southern Region", "FICCI", "Rotary International"],
-    image: "/assets/gallery-interview.png",
-  },
-  {
-    name: "Hospitality",
-    slug: "hospitality",
-    icon: "Utensils",
-    tagline: "Culinary and Tourism Excellence on Screen",
-    description: "Hotels, restaurants, and tourism enterprises",
-    longDescription: "Hotels, restaurants, resorts, and tourism enterprises gain visibility through SS Info TVe's television features. We showcase culinary excellence, hospitality services, and tourist destinations to millions of viewers across Tamil Nadu.",
-    stats: [
-      { label: "Hotels Featured", value: "250+" },
-      { label: "Restaurant Profiles", value: "400+" },
-      { label: "Tourism Campaigns", value: "150+" },
-    ],
-    featuredOrgs: ["The Leela Palace", "ITC Grand Chola", "Taj Coromandel", "GRT Hotels", "The Residency"],
-    image: "/assets/gallery-broadcast.png",
-  },
-  {
-    name: "Retail & Luxury",
-    slug: "retail-luxury",
-    icon: "Gem",
-    tagline: "Brand Stories Told Through Television",
-    description: "Brands, showrooms, and retail chains",
-    longDescription: "Retail brands, luxury showrooms, and fashion houses trust SS Info TVe to create premium television features that elevate brand perception and drive footfall. Our broadcasts reach affluent audiences across Tamil Nadu's major cities.",
-    stats: [
-      { label: "Brands Featured", value: "350+" },
-      { label: "Store Launches", value: "200+" },
-      { label: "Brand Campaigns", value: "300+" },
-    ],
-    featuredOrgs: ["Saravana Stores", "GRT Jewellers", "The Chennai Silks", "Pothys", "RMKV Silks"],
-    image: "/assets/gallery-event.png",
+    stats: [],
+    featuredOrgs: [],
+    image: "/assets/education-editorial.png",
   },
   {
     name: "Agriculture",
     slug: "agriculture",
     icon: "Leaf",
     tagline: "Rural Innovation on Television",
-    description: "Agribusiness, farms, and rural enterprises",
+    description: "Agribusiness, farming, and rural innovations",
     longDescription: "SS Info TVe brings rural innovation and agricultural success stories to statewide television audiences. From organic farming pioneers to agribusiness leaders, we help the agriculture sector gain the recognition it deserves.",
-    stats: [
-      { label: "Agri Features", value: "200+" },
-      { label: "Farm Profiles", value: "150+" },
-      { label: "Rural Campaigns", value: "100+" },
-    ],
-    featuredOrgs: ["TAFE", "Coromandel International", "Suguna Foods", "Kaveri Seeds", "EID Parry"],
-    image: "/assets/gallery-production.png",
+    stats: [],
+    featuredOrgs: [],
+    image: "/assets/agriculture-editorial.png",
+  },
+  {
+    name: "Industry",
+    slug: "industry",
+    icon: "Factory",
+    tagline: "Industrial Leadership on Screen",
+    description: "Manufacturing plants, engineering, and production",
+    longDescription: "Tamil Nadu's industrial and manufacturing sector gains massive visibility through SS Info TVe television features. We document industrial innovation, production capabilities, and corporate leadership stories that reach millions of viewers across the state.",
+    stats: [],
+    featuredOrgs: [],
+    image: "/assets/industry-editorial.png",
+  },
+  {
+    name: "Real Estate",
+    slug: "real-estate",
+    icon: "Building2",
+    tagline: "Premium Property Showcases on Television",
+    description: "Developers, builders, and modern developments",
+    longDescription: "Real estate developers and builders leverage SS Info TVe to showcase premium property projects, residential complexes, and commercial developments to millions of potential buyers across Tamil Nadu through strategic television features.",
+    stats: [],
+    featuredOrgs: [],
+    image: "/assets/real-estate-editorial.png",
+  },
+  {
+    name: "Beauty",
+    slug: "beauty",
+    icon: "Sparkles",
+    tagline: "Beauty and Style Spotlights on Television",
+    description: "Beauty brands, salons, and personal care",
+    longDescription: "Salons, bridal makeup experts, and beauty brands leverage SS Info TVe to showcase bridal transformations, cosmetic products, and styling innovations. Reach clients across Tamil Nadu through cinematic TV showcases.",
+    stats: [],
+    featuredOrgs: [],
+    image: "/assets/beauty-editorial.png",
+  },
+  {
+    name: "Hospitality",
+    slug: "hospitality",
+    icon: "Utensils",
+    tagline: "Culinary and Tourism Excellence on Screen",
+    description: "Hotels, resorts, and travel event venues",
+    longDescription: "Hotels, restaurants, resorts, and tourism enterprises gain visibility through SS Info TVe's television features. We showcase culinary excellence, hospitality services, and tourist destinations to millions of viewers across Tamil Nadu.",
+    stats: [],
+    featuredOrgs: [],
+    image: "/assets/hospitality-editorial.png",
+  },
+  {
+    name: "Startups & Entrepreneurs",
+    slug: "startups-entrepreneurs",
+    icon: "Rocket",
+    tagline: "Startup Innovation and Founder Journeys on Television",
+    description: "Founder journeys, startup brands, and business growth",
+    longDescription: "SS Info TVe features visionary entrepreneurs and startup stories. Showcase your business innovation, product launch, and growth journey to investors and customers across the state through premium TV slots.",
+    stats: [],
+    featuredOrgs: [],
+    image: "/assets/startups-editorial.png",
   },
 ];
 
@@ -326,6 +295,39 @@ export const networks: Network[] = [
     stats: [{ label: "Network Type", value: "Youth & Kids" }, { label: "Audience", value: "Family" }],
     image: "/assets/gallery-broadcast.png",
   },
+  {
+    name: "Win TV",
+    slug: "win-tv",
+    overview: "Reaches viewers across Tamil Nadu with entertainment, cultural, and lifestyle programming.",
+    audienceReach: "Tamil Entertainment Channel",
+    language: "Tamil",
+    founded: "2009",
+    featuredPrograms: ["Entertainment Specials", "Cultural Programs"],
+    stats: [{ label: "Network Type", value: "Entertainment" }, { label: "Coverage", value: "Tamil Nadu" }],
+    image: "/assets/gallery-broadcast.png",
+  },
+  {
+    name: "Malai Murasu TV",
+    slug: "malai-murasu-tv",
+    overview: "Trusted regional television network delivering local news, community stories, and public interest content.",
+    audienceReach: "Tamil News & Regional Channel",
+    language: "Tamil",
+    founded: "2016",
+    featuredPrograms: ["Murasu Seithigal", "Public Interest Spotlight"],
+    stats: [{ label: "Network Type", value: "News & Regional" }, { label: "Coverage", value: "Tamil Nadu" }],
+    image: "/assets/gallery-broadcast.png",
+  },
+  {
+    name: "Vasanth TV",
+    slug: "vasanth-tv",
+    overview: "Popular Tamil television channel featuring entertainment, culture, lifestyle, and informative programming.",
+    audienceReach: "Tamil General Entertainment Channel",
+    language: "Tamil",
+    founded: "2008",
+    featuredPrograms: ["Vasanth Specials", "Lifestyle Hour"],
+    stats: [{ label: "Network Type", value: "General Entertainment" }, { label: "Coverage", value: "Tamil Nadu" }],
+    image: "/assets/gallery-broadcast.png",
+  },
 ];
 
 // ─── Success Stories Data ───
@@ -338,7 +340,7 @@ export const stories: Story[] = [
     org: "SRM University", slug: "srm-university", industry: "Education", person: "Prof. S. Venkatesh", role: "Principal", quote: "The production quality was outstanding. Our institution gained statewide recognition and applications for admissions saw a significant rise after the broadcast.", summary: "An in-depth campus feature highlighting SRM University's academic programs, research facilities, placement records, and student life across their Tamil Nadu campuses.", broadcastDetails: "Multi-episode series broadcast on Puthiya Thalaimurai and News7 Tamil.", results: ["25% rise in admission applications", "Enhanced institutional prestige", "Faculty recruitment improvement"], image: "/assets/gallery-campus.png", network: "Puthiya Thalaimurai",
   },
   {
-    org: "TVS Industries", slug: "tvs-industries", industry: "Manufacturing", person: "R. Doraiswamy", role: "Chairman", quote: "Being featured on multiple television networks gave our brand credibility that years of advertising could not achieve. SS Info TVe understands corporate storytelling.", summary: "A behind-the-scenes feature on TVS Industries' manufacturing excellence, innovation capabilities, and corporate leadership driving industrial growth in Tamil Nadu.", broadcastDetails: "Premium prime-time feature on Thanthi TV with repeat broadcasts on Sun TV.", results: ["Nationwide corporate visibility", "Investor confidence boost", "Industry award recognition"], image: "/assets/gallery-production.png", network: "Thanthi TV",
+    org: "TVS Industries", slug: "tvs-industries", industry: "Industry", person: "R. Doraiswamy", role: "Chairman", quote: "Being featured on multiple television networks gave our brand credibility that years of advertising could not achieve. SS Info TVe understands corporate storytelling.", summary: "A behind-the-scenes feature on TVS Industries' manufacturing excellence, innovation capabilities, and corporate leadership driving industrial growth in Tamil Nadu.", broadcastDetails: "Premium prime-time feature on Thanthi TV with repeat broadcasts on Sun TV.", results: ["Nationwide corporate visibility", "Investor confidence boost", "Industry award recognition"], image: "/assets/gallery-production.png", network: "Thanthi TV",
   },
   {
     org: "Casagrand Builders", slug: "casagrand-builders", industry: "Real Estate", person: "Arun M.N.", role: "CEO", quote: "The television coverage reached millions of potential homebuyers across Tamil Nadu. Our project inquiries tripled within the first month of broadcast.", summary: "Premium property showcase featuring Casagrand's luxury residential and commercial projects across Chennai and other Tamil Nadu cities.", broadcastDetails: "Featured on KTV and Zee Tamil prime-time property showcase segments.", results: ["3x increase in project inquiries", "Brand awareness across tier-2 cities", "Premium positioning established"], image: "/assets/gallery-event.png", network: "Zee Tamil",
@@ -354,16 +356,307 @@ export const stories: Story[] = [
 // ─── Videos Data ───
 
 export const videos: Video[] = [
-  { id: "v1", title: "Healthcare Excellence Feature", org: "Apollo Hospitals", industry: "Healthcare", network: "Sun TV", year: "2024", thumbnail: "/assets/gallery-hospital.png", youtubeUrl: "https://www.youtube.com/@ssinfotv" },
-  { id: "v2", title: "Campus Life & Academic Excellence", org: "SRM University", industry: "Education", network: "Puthiya Thalaimurai", year: "2024", thumbnail: "/assets/gallery-campus.png", youtubeUrl: "https://www.youtube.com/@ssinfotv" },
-  { id: "v3", title: "Manufacturing Innovation Story", org: "TVS Industries", industry: "Manufacturing", network: "Thanthi TV", year: "2023", thumbnail: "/assets/gallery-production.png", youtubeUrl: "https://www.youtube.com/@ssinfotv" },
-  { id: "v4", title: "Premium Property Showcase", org: "Casagrand Builders", industry: "Real Estate", network: "Zee Tamil", year: "2024", thumbnail: "/assets/gallery-event.png", youtubeUrl: "https://www.youtube.com/@ssinfotv" },
-  { id: "v5", title: "Community Health Initiative", org: "Chennai Medical Foundation", industry: "Healthcare", network: "Jaya TV", year: "2023", thumbnail: "/assets/gallery-interview.png", youtubeUrl: "https://www.youtube.com/@ssinfotv" },
-  { id: "v6", title: "Engineering Excellence Feature", org: "Kumaraguru College", industry: "Education", network: "News7 Tamil", year: "2023", thumbnail: "/assets/gallery-campus.png", youtubeUrl: "https://www.youtube.com/@ssinfotv" },
-  { id: "v7", title: "Broadcast Production Showcase", org: "VIT University", industry: "Education", network: "News7 Tamil", year: "2024", thumbnail: "/assets/gallery-broadcast.png", youtubeUrl: "https://www.youtube.com/@ssinfotv" },
-  { id: "v8", title: "Corporate Leadership Profile", org: "Lakshmi Mills", industry: "Manufacturing", network: "Sun TV", year: "2022", thumbnail: "/assets/gallery-production.png", youtubeUrl: "https://www.youtube.com/@ssinfotv" },
-  { id: "v9", title: "Hospitality Excellence Tour", org: "ITC Grand Chola", industry: "Hospitality", network: "Zee Tamil", year: "2024", thumbnail: "/assets/gallery-event.png", youtubeUrl: "https://www.youtube.com/@ssinfotv" },
-  { id: "v10", title: "Government Welfare Initiative", org: "Tamil Nadu Government", industry: "Government & NGO", network: "Thanthi TV", year: "2023", thumbnail: "/assets/gallery-interview.png", youtubeUrl: "https://www.youtube.com/@ssinfotv" },
+  // Healthcare
+  {
+    id: "hc-6",
+    title: "கொடைக்கானல் la 🦷 Ippadi oru Dental Clinic ah...? 😳🔥 |TVK - 👉 மருத்துவமனை 🏥|",
+    org: "Hospital Infrastructure Spotlight",
+    industry: "Healthcare",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/ch0LiRzali0/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/ch0LiRzali0",
+    duration: "13:40"
+  },
+  {
+    id: "hc-2",
+    title: "Arya Vaidya Sala Kottakkal, Coimbatore Branch | Heal the world with Best Ayurvedic Treatment Centre",
+    org: "Advanced Treatments Profile",
+    industry: "Healthcare",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/_3OO-GJiPrQ/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/_3OO-GJiPrQ",
+    duration: "14:30"
+  },
+  {
+    id: "hc-3",
+    title: "😱 முட்டி வலி இருந்தா இதை Skip பண்ணாதீங்க 💪 Bala Ortho Hospital 🔥 Best Ortho Care in Tiruppur🏥",
+    org: "Hospital Infrastructure Feature",
+    industry: "Healthcare",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/XNY4rYdqRKM/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/XNY4rYdqRKM",
+    duration: "10:45"
+  },
+  {
+    id: "hc-4",
+    title: "Best Hospital in Pondicherry | No 1 Nephrologist | #Eastcoasthospital",
+    org: "Healthcare Awareness Program",
+    industry: "Healthcare",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/KiljUuXZyjg/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/KiljUuXZyjg",
+    duration: "15:20"
+  },
+  {
+    id: "hc-5",
+    title: "Thagaval Ula - Inauguration of New Life Teja Hospital, Ambattur",
+    org: "Medical Excellence Feature",
+    industry: "Healthcare",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/LSdPNAEVRSg/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/LSdPNAEVRSg",
+    duration: "11:55"
+  },
+
+  // Education
+  {
+    id: "edu-2",
+    title: "Vellalar College for Women, Thindal, Erode | Best Women's College in Erode | Kalvichevai",
+    org: "University Achievements Showcase",
+    industry: "Education",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/DE3E2Qx98NI/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/DE3E2Qx98NI",
+    duration: "12:50"
+  },
+  {
+    id: "edu-1",
+    title: "LIBA Campus-ல நடக்குறதெல்லாம் உங்க expectation-ஐ மிஞ்சும்! 😲MBA-na LIBA தான்📚 Hidden GEM of Chennai!",
+    org: "SS Info TVe Academic Feature",
+    industry: "Education",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/aexi6BQQQJ8/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/aexi6BQQQJ8",
+    duration: "16:10"
+  },
+  {
+    id: "edu-3",
+    title: "😱 Kalvi International Public School-ல் 8 வயதில் Guinness World Record 🔥 Best School in Madurai 🎓",
+    org: "Educational Excellence Spotlights",
+    industry: "Education",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/egS1HyfS8s0/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/egS1HyfS8s0",
+    duration: "14:15"
+  },
+
+  // Agriculture
+  {
+    id: "ag-1",
+    title: "ஒரு கிலோ காளான் ₹1,80,000 ரூபாயா ? காளான் வளர்த்து நீங்களும் லட்சாதிபதி ஆகலாம்",
+    org: "Mushroom Cultivation Success Story",
+    industry: "Agriculture",
+    network: "SS Info TVe",
+    year: "2025",
+    thumbnail: "https://img.youtube.com/vi/8DpJHFLrbUk/maxresdefault.jpg",
+    youtubeUrl: "https://youtu.be/8DpJHFLrbUk",
+    duration: "13:20"
+  },
+  {
+    id: "ag-2",
+    title: "ஒரு ஏக்கருக்கு ₹ 40 லட்சம் சம்பாதிக்கலாம் !!! Govt Subsidy 50% | Bank Loan 75%",
+    org: "High-Yield Farming Business",
+    industry: "Agriculture",
+    network: "SS Info TVe",
+    year: "2025",
+    thumbnail: "https://img.youtube.com/vi/iisvrCKQCwQ/maxresdefault.jpg",
+    youtubeUrl: "https://youtu.be/iisvrCKQCwQ",
+    duration: "15:45"
+  },
+
+  // Industry
+  {
+    id: "ind-2",
+    title: "Best Business Idea | Idiyappam Manufacturing Company in Chennai | MM Foods & Beverages",
+    org: "Industrial Development Story",
+    industry: "Industry",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/RxcF4r_dyvI/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/RxcF4r_dyvI",
+    duration: "11:20"
+  },
+  {
+    id: "ind-1",
+    title: "🔧 உங்கள் Industry-க்கு Best💡 Hydraulic & Pneumatic Seals Manufacturer Chennai | Seal Tech 🏭",
+    org: "Industrial Production Feature",
+    industry: "Industry",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/kIX-uVLKjWQ/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/kIX-uVLKjWQ",
+    duration: "15:30"
+  },
+  {
+    id: "ind-3",
+    title: "Conversion of any petrol/diesel vehicle into Electric vehicle | AR4Tech | Tamil |",
+    org: "Industrial Entrepreneur Highlight",
+    industry: "Industry",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/1KwjfYYDU7A/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/1KwjfYYDU7A",
+    duration: "14:10"
+  },
+  {
+    id: "ind-4",
+    title: "அட்டை பெட்டி தயாரிப்பில் முன்னனி நிறுவனம் | Best Carton Box Manufacturing Company in Chennai",
+    org: "Industrial Infrastructure Spotlight",
+    industry: "Industry",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/_EkU7IxeJlI/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/_EkU7IxeJlI",
+    duration: "13:50"
+  },
+
+  // Real Estate
+  {
+    id: "re-1",
+    title: "வெறும் 3 லட்சத்திலிருந்து  Container வீடுகளா !!    | Container Homes",
+    org: "Architecture Showcase Segment",
+    industry: "Real Estate",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/h5Oy146MAWw/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/h5Oy146MAWw",
+    duration: "16:45"
+  },
+  {
+    id: "re-2",
+    title: "சென்னையில் Best Interior Fittings Shop 😍 | அனைத்து Interior Materials ஒரே இடத்தில்  ",
+    org: "Modern Construction Profile",
+    industry: "Real Estate",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/1tKXSEUjER4/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/1tKXSEUjER4",
+    duration: "12:30"
+  },
+  {
+    id: "re-3",
+    title: "Best Builders in Chennai | Award Winning Builder | DR Builders & Contractors, Velachery | Tamil |",
+    org: "Award Winning Builder Profile",
+    industry: "Real Estate",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/R_kH4EKCxp4/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/R_kH4EKCxp4",
+    duration: "14:20"
+  },
+  {
+    id: "re-4",
+    title: "வாடகை வீட்டுக்கு Goodbye... சொந்த வீட்டுக்கு Hello! 🏡🔥",
+    org: "Home Ownership Journey",
+    industry: "Real Estate",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/B1d9vlW6-_Q/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/B1d9vlW6-_Q",
+    duration: "11:55"
+  },
+  {
+    id: "re-5",
+    title: "சென்னையில் வீடு வாங்க ஆசையா? அதும் நம்ம பெருங்களத்தூர்ல! 🏡🔥",
+    org: "Premium Apartment Developments",
+    industry: "Real Estate",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/7AMn5xtPjEc/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/7AMn5xtPjEc",
+    duration: "15:10"
+  },
+
+  // Beauty
+  {
+    id: "bt-2",
+    title: "Natural Handmade Cosmetics Formulation Training Institute | Creepy's Natural Care, KK Nagar",
+    org: "Personal Care Salon Success Stories",
+    industry: "Beauty",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/xVTtZOv2bt0/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/xVTtZOv2bt0",
+    duration: "10:30"
+  },
+  {
+    id: "bt-1",
+    title: "Best Make over Studio & Bridal Academy in Vellore | Best Business Ideas for Women",
+    org: "Bridal Makeup Experts Highlight",
+    industry: "Beauty",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/JbHBeN97moE/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/JbHBeN97moE",
+    duration: "13:15"
+  },
+
+  // Hospitality
+  {
+    id: "hp-1",
+    title: "Best Non Vegetarian Caterers in Chennai | Award Winning Caterer | Non Veg Menu Starts @100/- #ennwyn",
+    org: "Tourism Event Venue Feature",
+    industry: "Hospitality",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/I-2-Yc-SU4Y/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/I-2-Yc-SU4Y",
+    duration: "14:50"
+  },
+  {
+    id: "hp-2",
+    title: "Best Catering Service in Chennai | ரூ 200/-  முதல் கல்யாண விருந்து",
+    org: "SS Info TVe Hospitality Showcase",
+    industry: "Hospitality",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/WWiMpkmGnZM/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/WWiMpkmGnZM",
+    duration: "11:15"
+  },
+
+  // Startups & Entrepreneurs
+  {
+    id: "st-1",
+    title: "Conversion of any petrol/diesel vehicle into Electric vehicle | AR4Tech | Tamil |",
+    org: "Industrial Entrepreneur Highlight",
+    industry: "Startups & Entrepreneurs",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/1KwjfYYDU7A/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/1KwjfYYDU7A",
+    duration: "14:10"
+  },
+  {
+    id: "st-2",
+    title: "Automatic Idiyappam Making Machine | Best Business Idea | Low Cost Investment | Kutty Machine",
+    org: "Business Innovation Spotlight",
+    industry: "Startups & Entrepreneurs",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/MeVqUz4ZcVA/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/MeVqUz4ZcVA",
+    duration: "16:25"
+  },
+  {
+    id: "st-3",
+    title: "Smart Stove Without Gas & Fuel | 5 ரூபாய் விறகில் சமைக்கலாம் | 95% எரிபொருள் சேமிக்கலாம் | #invicti",
+    org: "Entrepreneurial Success Stories",
+    industry: "Startups & Entrepreneurs",
+    network: "SS Info TVe",
+    year: "2024",
+    thumbnail: "https://img.youtube.com/vi/2a61lbfPnIc/hqdefault.jpg",
+    youtubeUrl: "https://youtu.be/2a61lbfPnIc",
+    duration: "13:05"
+  }
 ];
 
 // ─── Careers Data ───

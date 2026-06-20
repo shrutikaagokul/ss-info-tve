@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Play, X, Tv, ArrowRight, Quote, Heart, GraduationCap, Factory, Building2, Trophy, ChevronLeft, ChevronRight } from "lucide-react";
+import { Play, X, Tv, ArrowRight, Heart, GraduationCap, Factory, Building2, Trophy, ChevronLeft, ChevronRight, Leaf, Sparkles, Utensils, Rocket } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import { industries, getVideosByIndustry } from "@/lib/data";
 import ContentCarousel from "@/components/shared/ContentCarousel";
 
 /* ═══════════════════════════════════════════
@@ -13,87 +14,129 @@ import ContentCarousel from "@/components/shared/ContentCarousel";
 
 // Easily replaceable image mapping system for Wall of Fame
 const wallOfFameImages = [
-  { image: "/assets/gallery-event.png", title: "Media Excellence Awards" },
-  { image: "/assets/gallery-broadcast.png", title: "Chief Guest Interaction Spotlights" },
-  { image: "/assets/gallery-interview.png", title: "State Broadcast Summit Panels" },
-  { image: "/assets/gallery-production.png", title: "Television Partner Felicitations" },
-  { image: "/assets/gallery-campus.png", title: "Regional Educational Features" },
-  { image: "/assets/gallery-hospital.png", title: "Apollo Healthcare Launch Segments" },
-  { image: "/assets/gallery-event.png", title: "Corporate Media Achievement Events" },
-  { image: "/assets/gallery-broadcast.png", title: "Leading Brand Spotlight Broadcasts" },
-  { image: "/assets/gallery-interview.png", title: "Distinguished VIP Visits" },
-  { image: "/assets/gallery-production.png", title: "SS Info TVe Production Launches" }
+  { image: "/assets/fame-1.jpg" },
+  { image: "/assets/fame-2.jpg" },
+  { image: "/assets/fame-3.jpg" },
+  { image: "/assets/fame-4.jpg" },
+  { image: "/assets/fame-5.jpg" },
+  { image: "/assets/fame-6.jpg" },
+  { image: "/assets/fame-7.jpg" },
+  { image: "/assets/fame-8.jpg" },
+  { image: "/assets/fame-9.jpg" },
+  { image: "/assets/fame-10.jpg" },
+  { image: "/assets/fame-11.jpg" },
+  { image: "/assets/fame-12.jpg" },
+  { image: "/assets/fame-13.jpg" },
+  { image: "/assets/fame-14.png" },
+  { image: "/assets/fame-15.png" }
 ];
 
-const featuredBroadcasts = [
-  {
-    id: "fb1",
-    org: "Apollo Hospitals",
-    network: "Sun TV",
-    industry: "Healthcare",
-    title: "Special Healthcare Feature",
-    thumbnail: "/assets/gallery-hospital.png",
-    youtubeUrl: "https://www.youtube.com/@ssinfotv",
-  },
-  {
-    id: "fb2",
-    org: "SRM University",
-    network: "Puthiya Thalaimurai",
-    industry: "Education",
-    title: "Campus Infrastructure & Excellence Showcase",
-    thumbnail: "/assets/gallery-campus.png",
-    youtubeUrl: "https://www.youtube.com/@ssinfotv",
-  },
-  {
-    id: "fb3",
-    org: "TVS Industries",
-    network: "Kalaignar TV",
-    industry: "Manufacturing",
-    title: "Corporate Growth Story",
-    thumbnail: "/assets/gallery-production.png",
-    youtubeUrl: "https://www.youtube.com/@ssinfotv",
-  },
-  {
-    id: "fb4",
-    org: "Casagrand",
-    network: "News18 Tamil Nadu",
-    industry: "Real Estate",
-    title: "Premium Property Launch feature",
-    thumbnail: "/assets/gallery-event.png",
-    youtubeUrl: "https://www.youtube.com/@ssinfotv",
-  },
-];
+// Helper to extract YouTube video ID
+function getYouTubeId(url: string): string | null {
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+  const match = url.match(regExp);
+  return match && match[2].length === 11 ? match[2] : null;
+}
 
-const featuredOrganizations = [
-  {
-    org: "Apollo Hospitals",
-    industry: "Healthcare",
-    network: "Sun TV",
-    image: "/assets/gallery-hospital.png",
-    quote: "SS Info TVe helped us reach a wider audience across Tamil Nadu.",
-  },
-  {
-    org: "SRM University",
-    industry: "Education",
-    network: "Puthiya Thalaimurai",
-    image: "/assets/gallery-campus.png",
-    quote: "Our institution gained massive statewide recognition and applications saw a significant rise after the broadcast.",
-  },
-  {
-    org: "TVS Industries",
-    industry: "Manufacturing",
-    network: "Kalaignar TV",
-    image: "/assets/gallery-production.png",
-    quote: "Being featured on multiple television networks gave our brand credibility that traditional advertising could not match.",
-  },
-  {
-    org: "Casagrand",
-    industry: "Real Estate",
-    network: "News18 Tamil Nadu",
-    image: "/assets/gallery-event.png",
-    quote: "The television coverage reached millions of potential homebuyers, tripling our project inquiries within the first month.",
-  },
-];
+// ── Cinematic Broadcast Card (one flagship video per industry, no Featured Video badge) ──
+function CinematicBroadcastCard({ vid, industryName, getIndustryIcon }: { vid: any; industryName: string; getIndustryIcon: (ind: string) => React.ReactNode }) {
+  const videoId = getYouTubeId(vid.youtubeUrl);
+  const fallbackTitle = vid.title;
+  const fallbackThumbnail = videoId
+    ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+    : vid.thumbnail;
+
+  const [title, setTitle] = useState(fallbackTitle);
+  const [thumbnail, setThumbnail] = useState(fallbackThumbnail);
+  const [channelName, setChannelName] = useState(vid.network || "SS Info TVe");
+
+  useEffect(() => {
+    if (!videoId) return;
+    const fetchMetadata = async () => {
+      try {
+        const response = await fetch(
+          `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`
+        );
+        if (response.ok) {
+          const data = await response.json();
+          if (data.title) setTitle(data.title);
+          if (data.thumbnail_url) setThumbnail(data.thumbnail_url);
+          if (data.author_name) setChannelName(data.author_name);
+        }
+      } catch (err) {
+        console.error("Error fetching oEmbed metadata:", err);
+      }
+    };
+    fetchMetadata();
+  }, [videoId]);
+
+  return (
+    <a
+      href={vid.youtubeUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={title}
+      className="group relative flex flex-col justify-between rounded-2xl overflow-hidden bg-charcoal/60 border border-glass-border hover:border-gold/45 hover:shadow-[0_15px_35px_-12px_rgba(201,168,76,0.15)] transition-all duration-400 w-full h-full"
+    >
+      {/* Thumbnail */}
+      <div className="relative aspect-video w-full overflow-hidden bg-obsidian">
+        {thumbnail ? (
+          <img
+            src={thumbnail}
+            alt={title}
+            loading="lazy"
+            className="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-700"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <Tv className="w-12 h-12 text-gold/30 group-hover:scale-110 transition-transform duration-500" />
+          </div>
+        )}
+
+        {/* Vignette */}
+        <div className="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent" />
+
+        {/* Play Button Overlay */}
+        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <div className="w-12 h-12 rounded-full bg-gold/90 flex items-center justify-center shadow-xl shadow-gold/30 group-hover:scale-110 transition-all duration-300">
+            <Play className="w-5 h-5 text-obsidian fill-obsidian ml-0.5" />
+          </div>
+        </div>
+
+        {/* Duration Badge */}
+        {vid.duration && (
+          <span className="absolute bottom-3 right-3 px-2 py-0.5 text-[9px] font-extrabold bg-obsidian/95 border border-glass-border/40 text-signal-white rounded backdrop-blur-sm tracking-wider">
+            {vid.duration}
+          </span>
+        )}
+      </div>
+
+      {/* Card Content */}
+      <div className="p-5 flex-grow flex flex-col justify-between">
+        <div>
+          <div className="flex items-center gap-2 mb-3">
+            <span className="inline-flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-gold/10 border border-gold/25 text-gold">
+              {getIndustryIcon(industryName)}
+              {industryName}
+            </span>
+            <span className="text-[9.5px] text-mist/60 font-semibold">•</span>
+            <span className="text-[9.5px] text-mist/60 font-bold uppercase tracking-wider">
+              {channelName}
+            </span>
+          </div>
+
+          <h4 className="text-sm font-bold text-signal-white leading-snug group-hover:text-gold transition-colors duration-300 line-clamp-2">
+            {title}
+          </h4>
+        </div>
+
+        <p className="text-[11.5px] text-mist mt-3 font-light border-t border-glass-border/20 pt-3">
+          {vid.org}
+        </p>
+      </div>
+    </a>
+  );
+}
 
 /* ═══════════════════════════════════════════
    MAIN COMPONENT
@@ -153,17 +196,51 @@ export default function FeaturedPage() {
   const getIndustryIcon = (industry: string) => {
     switch (industry.toLowerCase()) {
       case "healthcare":
-        return <Heart className="w-4 h-4 text-rose-400" />;
+        return <Heart className="w-3.5 h-3.5 text-rose-400" />;
       case "education":
-        return <GraduationCap className="w-4 h-4 text-sky-400" />;
-      case "manufacturing":
-        return <Factory className="w-4 h-4 text-amber-400" />;
+        return <GraduationCap className="w-3.5 h-3.5 text-sky-400" />;
+      case "industry":
+        return <Factory className="w-3.5 h-3.5 text-amber-400" />;
       case "real estate":
-        return <Building2 className="w-4 h-4 text-emerald-400" />;
+        return <Building2 className="w-3.5 h-3.5 text-emerald-400" />;
+      case "agriculture":
+        return <Leaf className="w-3.5 h-3.5 text-lime-400" />;
+      case "beauty":
+        return <Sparkles className="w-3.5 h-3.5 text-pink-400" />;
+      case "hospitality":
+        return <Utensils className="w-3.5 h-3.5 text-rose-400" />;
+      case "startups & entrepreneurs":
+      case "startups-entrepreneurs":
+      case "startups":
+        return <Rocket className="w-3.5 h-3.5 text-cyan-400" />;
       default:
-        return <Trophy className="w-4 h-4 text-gold" />;
+        return <Trophy className="w-3.5 h-3.5 text-gold" />;
     }
   };
+
+  // Extract one representative video from each of the 8 industries
+  const cinematicBroadcasts = industries.map((ind) => {
+    const related = getVideosByIndustry(ind.name);
+    if (related.length > 0) {
+      return {
+        video: related[0],
+        industryName: ind.name,
+        industrySlug: ind.slug
+      };
+    }
+    return null;
+  }).filter((item): item is { video: any; industryName: string; industrySlug: string } => item !== null);
+
+  // Add MeVqUz4ZcVA as an extra featured broadcast in the Cinematic Broadcasts carousel
+  const startupsVideos = getVideosByIndustry("Startups & Entrepreneurs");
+  const extraVideo = startupsVideos.find(v => v.youtubeUrl.includes("MeVqUz4ZcVA"));
+  if (extraVideo && !cinematicBroadcasts.some(item => item.video.id === extraVideo.id)) {
+    cinematicBroadcasts.push({
+      video: extraVideo,
+      industryName: "Startups & Entrepreneurs",
+      industrySlug: "startups-entrepreneurs"
+    });
+  }
 
   // 3D Carousel Offset Math
   const getOffset = (idx: number) => {
@@ -184,53 +261,53 @@ export default function FeaturedPage() {
           scale: 1, 
           zIndex: 30, 
           opacity: 1, 
-          rotateY: 0, 
-          pointerEvents: "auto" as const 
-        };
-      case -1:
-        return { 
-          x: `-${xTranslation}%`, 
-          scale: 0.8, 
-          zIndex: 20, 
-          opacity: 0.5, 
-          rotateY: 25, 
-          pointerEvents: "auto" as const 
+          rotateY: 0,
+          filter: "brightness(1) blur(0px)",
         };
       case 1:
         return { 
           x: `${xTranslation}%`, 
           scale: 0.8, 
           zIndex: 20, 
-          opacity: 0.5, 
-          rotateY: -25, 
-          pointerEvents: "auto" as const 
+          opacity: 0.6, 
+          rotateY: -35,
+          filter: "brightness(0.5) blur(1.5px)",
         };
-      case -2:
+      case -1:
         return { 
-          x: `-${xTranslation * 1.7}%`, 
-          scale: 0.6, 
-          zIndex: 10, 
-          opacity: 0.2, 
-          rotateY: 45, 
-          pointerEvents: "auto" as const 
+          x: `-${xTranslation}%`, 
+          scale: 0.8, 
+          zIndex: 20, 
+          opacity: 0.6, 
+          rotateY: 35,
+          filter: "brightness(0.5) blur(1.5px)",
         };
       case 2:
         return { 
-          x: `${xTranslation * 1.7}%`, 
-          scale: 0.6, 
+          x: `${xTranslation * 1.6}%`, 
+          scale: 0.65, 
           zIndex: 10, 
-          opacity: 0.2, 
-          rotateY: -45, 
-          pointerEvents: "auto" as const 
+          opacity: 0.3, 
+          rotateY: -50,
+          filter: "brightness(0.3) blur(3px)",
+        };
+      case -2:
+        return { 
+          x: `-${xTranslation * 1.6}%`, 
+          scale: 0.65, 
+          zIndex: 10, 
+          opacity: 0.3, 
+          rotateY: 50,
+          filter: "brightness(0.3) blur(3px)",
         };
       default:
         return { 
-          x: "0%", 
-          scale: 0.4, 
-          zIndex: 0, 
-          opacity: 0, 
-          rotateY: 0, 
-          pointerEvents: "none" as const 
+          x: offset > 0 ? "150%" : "-150%", 
+          scale: 0.5, 
+          zIndex: 1, 
+          opacity: 0,
+          rotateY: offset > 0 ? -60 : 60,
+          filter: "brightness(0) blur(5px)",
         };
     }
   };
@@ -238,19 +315,28 @@ export default function FeaturedPage() {
   return (
     <div className="bg-obsidian min-h-screen text-signal-white overflow-hidden">
       
-      {/* ── SECTION 1 — HERO ── */}
-      <section className="relative pt-36 pb-20 overflow-hidden bg-gradient-to-b from-charcoal/40 to-obsidian border-b border-glass-border/30">
-        {/* Subtle cinematic background treatment */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(201,168,76,0.06)_0%,transparent_65%)] pointer-events-none" />
-        <div className="absolute top-12 left-1/4 w-[400px] h-[400px] bg-gold/[0.02] rounded-full blur-[120px] pointer-events-none animate-pulse duration-[8000ms]" />
-        
-        {/* Subtle Signal Lines */}
-        <svg className="absolute inset-0 w-full h-full opacity-[0.015] pointer-events-none" preserveAspectRatio="none" viewBox="0 0 100 100">
-          <line x1="0" y1="30" x2="100" y2="30" stroke="#C9A84C" strokeWidth="0.05" />
-          <line x1="0" y1="70" x2="100" y2="70" stroke="#C9A84C" strokeWidth="0.05" />
-        </svg>
+      {/* ── SECTION 1 — HERO SECTION (Page Title and Breadcrumbs) ── */}
+      <section className="relative pt-40 pb-20 lg:pt-48 lg:pb-24 bg-obsidian overflow-hidden border-b border-glass-border/30">
+        <div className="absolute inset-0 z-0">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-[radial-gradient(ellipse_at_top,rgba(201,168,76,0.08)_0%,transparent_70%)] pointer-events-none" />
+          <Image
+            src="/assets/awards-bg.png"
+            alt="Awards Spotlight visual backdrop"
+            fill
+            priority
+            className="object-cover opacity-[0.07] select-none pointer-events-none mix-blend-screen"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-black/85 to-black/90 pointer-events-none" />
+        </div>
 
-        <div className="max-w-[1280px] mx-auto px-6 lg:px-8 text-center relative z-10">
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
+          <span className="text-[12vw] font-extrabold uppercase tracking-[0.12em] text-signal-white/[0.015] whitespace-nowrap font-[family-name:var(--font-playfair)]">
+            PORTFOLIO
+          </span>
+        </div>
+
+        <div className="max-w-[1400px] mx-auto px-6 lg:px-10 text-center relative z-10">
           {/* Breadcrumbs */}
           <div className="flex items-center justify-center gap-2 mb-6 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-mist/60">
             <Link href="/" className="hover:text-gold transition-colors">Home</Link>
@@ -281,143 +367,36 @@ export default function FeaturedPage() {
         </div>
       </section>
 
-      {/* ── SECTION 2 — FEATURED BROADCASTS (Primary Showcase) ── */}
-      <section className="py-24 bg-charcoal/20 relative border-b border-glass-border/30">
+      {/* ── SECTION 2 — CINEMATIC BROADCASTS (Horizontal Carousel) ── */}
+      <section className="py-20 sm:py-24 bg-charcoal/20 relative border-b border-glass-border/30">
         <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">Premium Television Productions</span>
+              <span className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">Representative Broadcasts</span>
               <h2 className="font-[family-name:var(--font-playfair)] text-3xl sm:text-4xl font-bold mt-3">
                 Cinematic <span className="text-gold-gradient">Broadcasts</span>
               </h2>
             </div>
             <p className="text-mist text-xs sm:text-sm max-w-md font-light leading-relaxed">
-              Click a showcase broadcast to watch the official segment aired across leading TV channels, featuring organizational profiles and interviews.
+              Scroll through representative media features from each sector we promote, demonstrating the breadth and quality of our television production work.
             </p>
           </div>
 
-          {/* Large Cinematic Carousel */}
-          <ContentCarousel itemWidth={430}>
-            {featuredBroadcasts.map((vid) => (
-              <a
-                href={vid.youtubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                key={vid.id}
-                className="group relative block bg-obsidian rounded-2xl overflow-hidden border border-glass-border hover:border-gold/30 hover:shadow-[0_0_40px_rgba(201,168,76,0.1)] transition-all duration-500 aspect-[16/10] flex flex-col justify-end"
-              >
-                {/* Simulated Thumbnail Frame using Premium Image Aspect Fill */}
-                <div className="absolute inset-0 z-0">
-                  <Image
-                    src={vid.thumbnail}
-                    alt={vid.org}
-                    fill
-                    className="object-cover group-hover:scale-[1.04] transition-transform duration-700 brightness-[0.45] group-hover:brightness-[0.35]"
-                    sizes="430px"
-                  />
-                </div>
-
-                {/* Shimmer / Scanline Glass Effect */}
-                <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/40 to-transparent z-10" />
-                <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[size:100%_4px,6px_100%] pointer-events-none z-10 opacity-20" />
-
-                {/* Play Button Overlay */}
-                <div className="absolute inset-0 flex items-center justify-center z-20">
-                  <motion.div
-                    whileHover={{ scale: 1.15 }}
-                    className="w-14 h-14 rounded-full bg-gold-gradient flex items-center justify-center shadow-[0_0_30px_rgba(201,168,76,0.4)] transition-all duration-300"
-                  >
-                    <Play className="w-6 h-6 text-obsidian fill-obsidian ml-1" />
-                  </motion.div>
-                </div>
-
-                {/* Meta details Overlay */}
-                <div className="relative z-20 p-6 sm:p-8">
-                  <div className="flex items-center gap-2.5 mb-3">
-                    <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold/15 border border-gold/35 text-gold backdrop-blur-md">
-                      {getIndustryIcon(vid.industry)}
-                      {vid.industry}
-                    </span>
-                    <span className="text-[10px] text-gold/90 font-extrabold uppercase tracking-widest flex items-center gap-1 bg-obsidian/75 px-2 py-0.5 rounded border border-glass-border/40">
-                      <Tv className="w-3 h-3 text-gold" /> {vid.network}
-                    </span>
-                  </div>
-                  
-                  <h4 className="text-lg font-bold text-signal-white group-hover:text-gold transition-colors duration-300 line-clamp-1 font-[family-name:var(--font-playfair)]">
-                    {vid.org}
-                  </h4>
-                  <p className="text-xs text-mist/80 mt-1 line-clamp-1">
-                    {vid.title}
-                  </p>
-                </div>
-              </a>
+          <ContentCarousel itemWidth={380}>
+            {cinematicBroadcasts.map(({ video, industryName }) => (
+              <CinematicBroadcastCard
+                key={video.id}
+                vid={video}
+                industryName={industryName}
+                getIndustryIcon={getIndustryIcon}
+              />
             ))}
           </ContentCarousel>
         </div>
       </section>
 
-      {/* ── SECTION 3 — FEATURED ORGANIZATIONS (Credibility & Testimonial) ── */}
-      <section className="py-24 bg-obsidian relative border-b border-glass-border/30">
-        <div className="max-w-[1280px] mx-auto px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">Social Proof & Impact</span>
-            <h2 className="font-[family-name:var(--font-playfair)] text-3xl sm:text-4xl font-bold text-signal-white mt-3">
-              Voices of <span className="text-gold-gradient">Growth</span>
-            </h2>
-            <p className="text-mist text-xs sm:text-sm mt-3 leading-relaxed font-light">
-              See how prominent medical centers, universities, and industrial houses achieved massive public visibility.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-            {featuredOrganizations.map((org, index) => (
-              <div
-                key={index}
-                className="group relative bg-charcoal/40 backdrop-blur-md border border-glass-border rounded-2xl overflow-hidden p-6 sm:p-8 hover:border-gold/30 hover:shadow-[0_0_30px_rgba(201,168,76,0.06)] transition-all duration-400 flex flex-col sm:flex-row gap-6 items-center"
-              >
-                <div className="sweep-effect" />
-
-                {/* Organization Photo Frame */}
-                <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden flex-shrink-0 border border-glass-border/80">
-                  <Image
-                    src={org.image}
-                    alt={org.org}
-                    fill
-                    className="object-cover brightness-[0.7] group-hover:brightness-90 transition-all duration-500"
-                    sizes="112px"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                </div>
-
-                {/* Content */}
-                <div className="flex-grow text-center sm:text-left">
-                  <div className="flex items-center justify-center sm:justify-start gap-2 mb-2 flex-wrap">
-                    <span className="text-[10px] text-gold font-bold uppercase tracking-wider">
-                      {org.org}
-                    </span>
-                    <span className="text-mist/40 text-[9px]">•</span>
-                    <span className="text-[9px] text-mist/80 uppercase tracking-widest font-semibold">
-                      {org.industry}
-                    </span>
-                    <span className="text-mist/40 text-[9px]">•</span>
-                    <span className="text-[9px] text-gold/80 font-bold uppercase tracking-widest">
-                      {org.network}
-                    </span>
-                  </div>
-
-                  <Quote className="w-5 h-5 text-gold/20 mb-2 mx-auto sm:mx-0" />
-                  <p className="text-[13px] text-mist leading-relaxed italic font-light">
-                    &ldquo;{org.quote}&rdquo;
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── SECTION 4 — WALL OF FAME (3D Image Carousel & Lightbox) ── */}
-      <section className="py-24 bg-charcoal/15 relative border-b border-glass-border/30">
+      {/* ── SECTION 3 — WALL OF FAME (3D Image Carousel & Lightbox) ── */}
+      <section className="py-20 sm:py-24 bg-charcoal/15 relative border-b border-glass-border/30">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-8 relative">
           
           <div className="text-center max-w-2xl mx-auto mb-16">
@@ -458,25 +437,11 @@ export default function FeaturedPage() {
                 >
                   <Image
                     src={item.image}
-                    alt={item.title}
+                    alt="Wall of Fame Image"
                     fill
                     className="object-cover"
                     sizes="(max-width: 640px) 240px, 450px"
                   />
-                  {/* Subtle Dark Vignette & Gold Title Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-6" />
-                  
-                  {isCenter && (
-                    <motion.div 
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="absolute bottom-4 left-6 right-6 text-center z-10 pointer-events-none"
-                    >
-                      <h4 className="font-[family-name:var(--font-playfair)] text-sm sm:text-base font-bold text-signal-white">
-                        {item.title}
-                      </h4>
-                    </motion.div>
-                  )}
                 </motion.div>
               );
             })}
@@ -517,9 +482,9 @@ export default function FeaturedPage() {
         </div>
       </section>
 
-      {/* ── SECTION 5 — FINAL CTA ── */}
-      <section className="py-24 relative overflow-hidden bg-gradient-to-t from-charcoal/30 to-obsidian border-t border-glass-border/30">
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-[radial-gradient(ellipse_at_bottom,rgba(201,168,76,0.045)_0%,transparent_70%)] pointer-events-none" />
+      {/* ── SECTION 4 — GET FEATURED CTA ── */}
+      <section className="py-20 sm:py-24 relative overflow-hidden bg-gradient-to-t from-charcoal/30 to-obsidian border-t border-glass-border/30">
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-[radial-gradient(ellipse_at_bottom,rgba(201,168,76,0.045)_0%,transparent_75%)] pointer-events-none" />
 
         <div className="max-w-[1280px] mx-auto px-6 lg:px-8 text-center relative z-10">
           <motion.div
@@ -576,7 +541,7 @@ export default function FeaturedPage() {
             >
               <Image
                 src={wallOfFameImages[centerIndex].image}
-                alt={wallOfFameImages[centerIndex].title}
+                alt="Wall of Fame Fullscreen Image"
                 fill
                 className="object-contain"
                 priority
@@ -597,13 +562,6 @@ export default function FeaturedPage() {
               >
                 <ChevronRight className="w-6 h-6" />
               </button>
-
-              {/* Bottom label */}
-              <div className="absolute bottom-6 left-6 right-6 text-center z-20 bg-black/50 backdrop-blur-sm p-4 rounded-xl max-w-md mx-auto border border-glass-border/30">
-                <h4 className="font-[family-name:var(--font-playfair)] text-sm sm:text-base font-bold text-signal-white">
-                  {wallOfFameImages[centerIndex].title}
-                </h4>
-              </div>
             </motion.div>
           </motion.div>
         )}

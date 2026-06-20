@@ -15,7 +15,96 @@ import { Play, ArrowRight } from "lucide-react";
 import ChannelLogo from "@/components/shared/ChannelLogo";
 
 // Import data from centralized store
-import { industries, networks, stories, videos } from "@/lib/data";
+import { industries, networks, videos } from "@/lib/data";
+
+// Helper to extract YouTube video ID
+function getYouTubeId(url: string): string | null {
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+  const match = url.match(regExp);
+  return match && match[2].length === 11 ? match[2] : null;
+}
+
+function HomeVideoCard({ vid }: { vid: any }) {
+  const videoId = getYouTubeId(vid.youtubeUrl);
+  const fallbackTitle = vid.title;
+  const fallbackThumbnail = videoId
+    ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+    : vid.thumbnail;
+
+  const [title, setTitle] = useState(fallbackTitle);
+  const [thumbnail, setThumbnail] = useState(fallbackThumbnail);
+  const [channelName, setChannelName] = useState(vid.network || "SS Info TVe");
+
+  useEffect(() => {
+    if (!videoId) return;
+    const fetchMetadata = async () => {
+      try {
+        const response = await fetch(
+          `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`
+        );
+        if (response.ok) {
+          const data = await response.json();
+          if (data.title) setTitle(data.title);
+          if (data.thumbnail_url) setThumbnail(data.thumbnail_url);
+          if (data.author_name) setChannelName(data.author_name);
+        }
+      } catch (err) {
+        console.error("Error fetching oEmbed metadata:", err);
+      }
+    };
+    fetchMetadata();
+  }, [videoId]);
+
+  return (
+    <a
+      href={vid.youtubeUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group relative block rounded-2xl overflow-hidden cursor-pointer bg-obsidian border border-glass-border h-full"
+    >
+      <div className="relative aspect-video overflow-hidden">
+        <div className="absolute inset-0 bg-gold/[0.02] mix-blend-overlay z-10" />
+        {thumbnail ? (
+          <img
+            src={thumbnail}
+            alt={title}
+            loading="lazy"
+            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
+          />
+        ) : (
+          <div className="w-full h-full bg-charcoal relative flex items-center justify-center">
+            <Icons.Video className="w-12 h-12 text-gold/30 group-hover:scale-110 transition-transform duration-500" />
+          </div>
+        )}
+        <div className="absolute bottom-2 right-2 bg-obsidian/85 px-2 py-0.5 rounded text-[10px] text-gold font-bold z-10">
+          {vid.year}
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/45 to-transparent opacity-85" />
+        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
+          <div className="w-12 h-12 rounded-full bg-gold/90 flex items-center justify-center shadow-xl shadow-gold/30 hover:scale-110 transition-transform">
+            <Play className="w-5 h-5 text-obsidian fill-obsidian ml-0.5" />
+          </div>
+        </div>
+      </div>
+      <div className="p-5 relative z-20">
+        <div className="flex items-center gap-2 mb-2">
+          <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-gold/10 border border-gold/20 text-gold">
+            {vid.industry}
+          </span>
+          <span className="text-[10px] text-mist font-medium">
+            on {channelName}
+          </span>
+        </div>
+        <h3 className="text-sm font-bold text-signal-white group-hover:text-gold transition-colors duration-300 line-clamp-2">
+          {title}
+        </h3>
+        <p className="text-[11px] text-mist mt-1">
+          {vid.org}
+        </p>
+      </div>
+    </a>
+  );
+}
 
 export default function Home() {
   const [startTransition, setStartTransition] = useState(false);
@@ -55,7 +144,7 @@ export default function Home() {
             label="Industries We Serve"
             title="Television Visibility Across"
             highlight="Every Sector"
-            description="From healthcare and education to manufacturing and hospitality, explore how we help organizations across Tamil Nadu gain statewide television recognition."
+            description="From healthcare and education to industry and hospitality, explore how we help organizations across Tamil Nadu gain statewide television recognition."
             viewAllHref="/industries"
             viewAllLabel="All Industries"
             className="bg-charcoal"
@@ -136,91 +225,12 @@ export default function Home() {
             className="bg-charcoal"
           >
             <ContentCarousel itemWidth={360}>
-              {videos.slice(0, 6).map((vid) => {
-                return (
-                  <a
-                    href={vid.youtubeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    key={vid.id}
-                    className="group relative block rounded-2xl overflow-hidden cursor-pointer bg-obsidian border border-glass-border"
-                  >
-                    <div className="relative aspect-video overflow-hidden">
-                      <div className="absolute inset-0 bg-gold/[0.02] mix-blend-overlay z-10" />
-                      <div className="w-full h-full bg-charcoal relative flex items-center justify-center">
-                        <Icons.Video className="w-12 h-12 text-gold/30 group-hover:scale-110 transition-transform duration-500" />
-                        <div className="absolute bottom-2 right-2 bg-obsidian/80 px-2 py-0.5 rounded text-[10px] text-gold font-bold">
-                          {vid.year}
-                        </div>
-                      </div>
-                      <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/45 to-transparent opacity-80" />
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
-                        <div className="w-12 h-12 rounded-full bg-gold/90 flex items-center justify-center shadow-xl shadow-gold/30 hover:scale-110 transition-transform">
-                          <Play className="w-5 h-5 text-obsidian fill-obsidian ml-0.5" />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="p-5 relative z-20">
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-gold/10 border border-gold/20 text-gold">
-                          {vid.industry}
-                        </span>
-                        <span className="text-[10px] text-mist font-medium">
-                          on {vid.network}
-                        </span>
-                      </div>
-                      <h3 className="text-sm font-bold text-signal-white group-hover:text-gold transition-colors duration-300 line-clamp-1">
-                        {vid.title}
-                      </h3>
-                      <p className="text-[11px] text-mist mt-1">
-                        {vid.org}
-                      </p>
-                    </div>
-                  </a>
-                );
-              })}
+              {videos.slice(0, 6).map((vid) => (
+                <HomeVideoCard key={vid.id} vid={vid} />
+              ))}
             </ContentCarousel>
           </SectionPreview>
 
-          {/* 6. Success Stories Gateway */}
-          <SectionPreview
-            label="Featured"
-            title="Voices Of Real"
-            highlight="Trust & Growth"
-            description="Explore our complete library of detailed case studies, broadcast results, and partner organization experiences."
-            viewAllHref="/featured"
-            viewAllLabel="View Featured"
-            className="bg-obsidian"
-          >
-            <ContentCarousel itemWidth={380}>
-              {stories.map((story) => {
-                return (
-                  <Link
-                    href="/featured"
-                    key={story.slug}
-                    className="group relative block bg-charcoal/50 backdrop-blur-md rounded-2xl border border-glass-border p-8 hover:border-gold/25 hover:shadow-[0_0_30px_rgba(201,168,76,0.08)] transition-all duration-400 overflow-hidden flex flex-col h-[340px]"
-                  >
-                    <div className="sweep-effect" />
-                    <span className="inline-block text-[9px] font-bold uppercase tracking-widest text-gold bg-gold/10 border border-gold/20 px-3 py-1 rounded-full mb-6 w-fit">
-                      {story.industry}
-                    </span>
-                    <Icons.Quote className="w-8 h-8 text-gold/20 mb-4 flex-shrink-0" />
-                    <p className="text-[13px] text-signal-white/90 leading-relaxed italic flex-grow mb-6 line-clamp-4">
-                      &ldquo;{story.quote}&rdquo;
-                    </p>
-                    <div className="border-t border-glass-border pt-4 mt-auto">
-                      <p className="text-xs font-bold text-signal-white group-hover:text-gold transition-colors">
-                        {story.person}
-                      </p>
-                      <p className="text-[10px] text-mist mt-0.5">
-                        {story.role}, {story.org}
-                      </p>
-                    </div>
-                  </Link>
-                );
-              })}
-            </ContentCarousel>
-          </SectionPreview>
 
           {/* 7. About/Leadership Short Gateway */}
           <section className="relative py-20 bg-charcoal overflow-hidden border-t border-glass-border/20">

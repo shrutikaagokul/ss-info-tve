@@ -22,7 +22,7 @@ const stories = [
   },
   {
     org: "Lakshmi Mills Company",
-    industry: "Manufacturing",
+    industry: "Industry",
     quote:
       "Being featured on multiple television networks gave our brand credibility that years of advertising could not achieve. SS Info TVe understands corporate storytelling.",
     person: "R. Doraiswamy",
