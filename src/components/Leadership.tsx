@@ -79,7 +79,7 @@ export default function Leadership() {
 
               <div className="absolute bottom-0 left-0 right-0 p-6 z-10">
                 <h3 className="text-2xl font-bold text-signal-white font-[family-name:var(--font-playfair)]">
-                  Gokul B
+                  Ln Gokul B
                 </h3>
 
                 <p className="text-lg font-semibold text-gold mt-1 font-[family-name:var(--font-playfair)]">
@@ -158,7 +158,7 @@ export default function Leadership() {
               <div className="mt-4 flex items-center gap-3">
                 <div className="w-8 h-[1px] bg-gold/50" />
                 <span className="text-[10px] uppercase tracking-widest text-gold font-semibold">
-                  Gokul B • Business Head
+                  Ln Gokul B • Business Head
                 </span>
               </div>
             </motion.div>

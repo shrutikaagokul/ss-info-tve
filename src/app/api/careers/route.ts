@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { sendEmail, getApplicationEmailHtml, getApplicationConfirmationEmailHtml } from "@/lib/email";
+import { sendEmail, getApplicationEmailHtml } from "@/lib/email";
 import { getClientIp, checkRateLimit } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
@@ -155,22 +155,6 @@ export async function POST(req: Request) {
       });
     } catch (emailErr) {
       console.error("Failed to send admin application email notification:", emailErr);
-    }
-
-    // 3. Send Candidate Confirmation Email
-    const confirmationEmailHtml = getApplicationConfirmationEmailHtml({
-      fullName,
-      position,
-    });
-
-    try {
-      await sendEmail({
-        to: email,
-        subject: `Application Received: ${position} — SS Info TVe`,
-        html: confirmationEmailHtml,
-      });
-    } catch (emailErr) {
-      console.error("Failed to send candidate confirmation email:", emailErr);
     }
 
     return NextResponse.json({

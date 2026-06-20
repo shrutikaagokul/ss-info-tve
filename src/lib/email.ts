@@ -166,39 +166,3 @@ export function getApplicationEmailHtml(application: {
   `;
 }
 
-export function getInquiryConfirmationEmailHtml(inquiry: {
-  name: string;
-  organization: string;
-  industry: string;
-}) {
-  return `
-    <div style="font-family: Arial, sans-serif; background-color: #0b0c10; color: #ffffff; padding: 40px; border-radius: 8px; max-width: 600px; margin: 0 auto; border: 1px solid #c9a84c;">
-      <h2 style="color: #c9a84c; border-bottom: 2px solid #c9a84c; padding-bottom: 10px; font-family: 'Playfair Display', Georgia, serif;">Thank You for Reaching Out</h2>
-      <p style="font-size: 16px; color: #a4b3c6; line-height: 1.6;">Hello ${inquiry.name},</p>
-      <p style="font-size: 14px; color: #ffffff; line-height: 1.6;">We have received your feature inquiry for <strong>${inquiry.organization}</strong> (Category: ${inquiry.industry}).</p>
-      <p style="font-size: 14px; color: #ffffff; line-height: 1.6;">Our media coordination team is reviewing your request and will contact you within 24 hours to schedule your television consultation.</p>
-      <p style="font-size: 14px; color: #ffffff; line-height: 1.6;">Best regards,<br>The SS Info TVe Team</p>
-      <div style="margin-top: 40px; text-align: center; font-size: 12px; color: #667890; border-top: 1px solid #1f2833; padding-top: 20px;">
-        This is an automated confirmation of your submission. Please do not reply directly to this email.
-      </div>
-    </div>
-  `;
-}
-
-export function getApplicationConfirmationEmailHtml(application: {
-  fullName: string;
-  position: string;
-}) {
-  return `
-    <div style="font-family: Arial, sans-serif; background-color: #0b0c10; color: #ffffff; padding: 40px; border-radius: 8px; max-width: 600px; margin: 0 auto; border: 1px solid #c9a84c;">
-      <h2 style="color: #c9a84c; border-bottom: 2px solid #c9a84c; padding-bottom: 10px; font-family: 'Playfair Display', Georgia, serif;">Application Received</h2>
-      <p style="font-size: 16px; color: #a4b3c6; line-height: 1.6;">Hello ${application.fullName},</p>
-      <p style="font-size: 14px; color: #ffffff; line-height: 1.6;">Thank you for applying to SS Info TVe for the position of <strong>${application.position}</strong>.</p>
-      <p style="font-size: 14px; color: #ffffff; line-height: 1.6;">Our recruitment team will review your profile and resume. If your qualifications match our requirements, we will get in touch with you shortly to schedule an interview.</p>
-      <p style="font-size: 14px; color: #ffffff; line-height: 1.6;">Best regards,<br>The SS Info TVe Recruitment Team</p>
-      <div style="margin-top: 40px; text-align: center; font-size: 12px; color: #667890; border-top: 1px solid #1f2833; padding-top: 20px;">
-        This is an automated confirmation of your submission. Please do not reply directly to this email.
-      </div>
-    </div>
-  `;
-}

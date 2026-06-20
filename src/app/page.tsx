@@ -253,18 +253,18 @@ export default function Home() {
                   <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-glass-border bg-obsidian shadow-2xl shadow-black/40 group">
                     <Image
                       src="/assets/founder-portrait-final.jpg"
-                      alt="Gokul B - Business Head"
+                      alt="LnGokul B - Business Head"
                       fill
                       className="object-cover object-top filter grayscale group-hover:grayscale-0 transition-all duration-700 ease-out scale-100 group-hover:scale-105"
                       sizes="(max-width: 1024px) 100vw, 500px"
                     />
                     {/* Editorial border/vignette overlays */}
                     <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent opacity-80 pointer-events-none" />
-                    
+
                     {/* Magazine Name overlay */}
                     <div className="absolute bottom-4 left-6">
                       <p className="text-2xl font-bold font-[family-name:var(--font-playfair)] text-signal-white tracking-wide">
-                        Gokul B
+                        Ln Gokul B
                       </p>
                     </div>
                   </div>
@@ -274,7 +274,7 @@ export default function Home() {
                     <p className="text-xs font-mono font-bold text-gold uppercase tracking-[0.25em]">
                       Business Head
                     </p>
-                    
+
                     <ul className="mt-4 space-y-2">
                       {[
                         "20+ Years in Television Media Promotion",

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { sendEmail, getInquiryEmailHtml, getInquiryConfirmationEmailHtml } from "@/lib/email";
+import { sendEmail, getInquiryEmailHtml } from "@/lib/email";
 import { getClientIp, checkRateLimit } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
@@ -93,23 +93,6 @@ export async function POST(req: Request) {
       });
     } catch (emailErr) {
       console.error("Failed to send admin inquiry notification email:", emailErr);
-    }
-
-    // 3. Send Applicant Confirmation Email
-    const confirmationEmailHtml = getInquiryConfirmationEmailHtml({
-      name,
-      organization,
-      industry,
-    });
-
-    try {
-      await sendEmail({
-        to: email,
-        subject: `Inquiry Received: ${organization} — SS Info TVe`,
-        html: confirmationEmailHtml,
-      });
-    } catch (emailErr) {
-      console.error("Failed to send applicant confirmation email:", emailErr);
     }
 
     return NextResponse.json({
