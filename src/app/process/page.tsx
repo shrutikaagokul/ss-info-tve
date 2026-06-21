@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import PageHero from "@/components/shared/PageHero";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 import { Calendar, CheckCircle2, ChevronDown, Clock, Shield, Award, Sparkles, Tv, ArrowRight, Zap, Film, FilmIcon, Radio, Share2, HelpCircle } from "lucide-react";
 import Link from "next/link";
 
@@ -56,6 +56,73 @@ const journeySteps = [
   },
 ];
 
+const ProcessPageCard = React.memo(({ step, isLeft }: { step: typeof journeySteps[0]; isLeft: boolean }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: isLeft ? -40 : 40 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true, margin: "-100px" }}
+      transition={{ duration: 0.6, ease: "easeOut" }}
+      className={`flex ${isLeft ? "justify-end pr-10" : "justify-start pl-10"}`}
+      style={{ willChange: "transform, opacity" }}
+    >
+      <div className="w-full max-w-[420px] bg-obsidian/45 backdrop-blur-md rounded-2xl border border-glass-border p-6 hover:border-gold/30 hover:shadow-[0_0_25px_rgba(201,168,76,0.08)] transition-all duration-300 relative overflow-hidden group cursor-default transform-gpu">
+        <div className="sweep-effect" />
+        <span className="text-[10px] font-mono font-bold text-gold tracking-widest uppercase">Step {step.num}</span>
+        <h3 className="text-base font-bold text-signal-white mt-1 group-hover:text-gold transition-colors duration-300">
+          {step.title}
+        </h3>
+        <p className="text-xs text-mist mt-2 leading-relaxed">
+          {step.desc}
+        </p>
+
+        {step.highlight && (
+          <div className="mt-3 p-1.5 rounded bg-gold/10 border border-gold/25 text-[8.5px] text-gold font-bold text-center uppercase tracking-wider leading-none">
+            {step.highlight}
+          </div>
+        )}
+
+        <span className="absolute right-4 bottom-[-8px] text-7xl font-bold font-mono text-gold/[0.02] select-none pointer-events-none group-hover:text-gold/[0.05] transition-colors duration-300">
+          {step.num}
+        </span>
+      </div>
+    </motion.div>
+  );
+});
+ProcessPageCard.displayName = "ProcessPageCard";
+
+const MobileProcessPageCard = React.memo(({ step }: { step: typeof journeySteps[0] }) => {
+  const IconComp = step.icon;
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 20 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true }}
+      className="relative p-6 bg-obsidian/45 border border-glass-border rounded-2xl hover:border-gold/25 hover:shadow-[0_0_15px_rgba(201,168,76,0.05)] transition-all duration-300 transform-gpu"
+      style={{ willChange: "transform, opacity" }}
+    >
+      <div className="absolute left-[-42px] top-6 w-8 h-8 rounded-full bg-charcoal border border-gold flex items-center justify-center text-gold transform-gpu">
+        <IconComp className="w-3.5 h-3.5" />
+      </div>
+
+      <span className="text-[10px] font-mono font-bold text-gold tracking-widest uppercase">Step {step.num}</span>
+      <h3 className="text-sm font-bold text-signal-white mt-1">
+        {step.title}
+      </h3>
+      <p className="text-xs text-mist mt-2 leading-relaxed">
+        {step.desc}
+      </p>
+
+      {step.highlight && (
+        <div className="mt-3 p-1.5 rounded bg-gold/10 border border-gold/25 text-[8px] text-gold font-bold text-center uppercase tracking-wider leading-none">
+          {step.highlight}
+        </div>
+      )}
+    </motion.div>
+  );
+});
+MobileProcessPageCard.displayName = "MobileProcessPageCard";
+
 const faqs = [
   {
     question: "What services does SS Info TVe provide?",
@@ -82,6 +149,107 @@ const faqs = [
 export default function ProcessPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
+  const sectionRef = useRef<HTMLElement>(null);
+  const isInView = useInView(sectionRef, { once: false, margin: "200px" });
+
+  const [isMounted, setIsMounted] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+    setIsDesktop(mediaQuery.matches);
+    const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mediaQuery.addEventListener("change", handler);
+    return () => mediaQuery.removeEventListener("change", handler);
+  }, []);
+
+  const animateDesktop = isMounted && isDesktop && isInView;
+
+  // Memoize Desktop Timeline list of React elements to avoid rebuilding on every render
+  const desktopTimeline = useMemo(() => {
+    return journeySteps.map((step, idx) => {
+      const isLeft = idx % 2 === 0;
+      const IconComp = step.icon;
+
+      // Alternating wave path SVG coordinates
+      const pathD = isLeft
+        ? "M 50 0 C 20 30, 20 70, 50 100"
+        : "M 50 0 C 80 30, 80 70, 50 100";
+      const midX = isLeft ? 27.5 : 72.5;
+
+      return (
+        <div key={step.num} className="grid grid-cols-[1fr_100px_1fr] items-center min-h-[220px] relative">
+          {/* Left column card */}
+          {isLeft ? (
+            <ProcessPageCard step={step} isLeft={true} />
+          ) : (
+            <div />
+          )}
+
+          {/* Middle timeline column segment with river path */}
+          <div className="h-full w-full relative flex items-center justify-center min-h-[220px]">
+            <svg 
+              className="absolute inset-0 w-full h-full transform-gpu" 
+              style={{ willChange: "transform" }}
+              fill="none" 
+              viewBox="0 0 100 100" 
+              preserveAspectRatio="none"
+            >
+              <path d={pathD} stroke="rgba(201, 168, 76, 0.15)" strokeWidth="2" />
+              <motion.path
+                d={pathD}
+                stroke="#C9A84C"
+                strokeWidth="2.5"
+                strokeDasharray="10 30"
+                initial={{ strokeDashoffset: 40 }}
+                animate={animateDesktop ? { strokeDashoffset: -40 } : { strokeDashoffset: 40 }}
+                transition={animateDesktop ? {
+                  duration: 3,
+                  ease: "linear",
+                  repeat: Infinity,
+                } : undefined}
+              />
+              <line
+                x1={isLeft ? 0 : 100}
+                y1="50"
+                x2={midX}
+                y2="50"
+                stroke="rgba(201, 168, 76, 0.25)"
+                strokeWidth="1.5"
+                strokeDasharray="3 3"
+              />
+            </svg>
+
+            <div
+              style={{ left: `${midX}%`, top: "50%" }}
+              className="absolute -translate-x-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center group"
+            >
+              <div className="absolute w-10 h-10 rounded-full border border-gold/30 bg-obsidian/95 scale-90 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center text-gold transform-gpu">
+                <IconComp className="w-4 h-4" />
+              </div>
+              <div className={`absolute w-8 h-8 rounded-full border border-gold/40 opacity-20 pointer-events-none ${animateDesktop ? "animate-ping" : ""}`} />
+            </div>
+          </div>
+
+          {/* Right column card */}
+          {!isLeft ? (
+            <ProcessPageCard step={step} isLeft={false} />
+          ) : (
+            <div />
+          )}
+        </div>
+      );
+    });
+  }, [animateDesktop]);
+
+  // Memoize Mobile Timeline list of React elements
+  const mobileTimeline = useMemo(() => {
+    return journeySteps.map((step) => (
+      <MobileProcessPageCard key={step.num} step={step} />
+    ));
+  }, []);
+
   const breadcrumbs = [
     { label: "Home", href: "/" },
     { label: "Process", href: "/process" },
@@ -98,9 +266,9 @@ export default function ProcessPage() {
       />
 
       {/* Alternating Wavy Timeline Timeline Section */}
-      <section className="py-24 bg-charcoal relative overflow-hidden">
+      <section ref={sectionRef} className="py-24 bg-charcoal relative overflow-hidden">
         {/* Background ambient spotlight lighting */}
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-gold/5 rounded-full blur-[130px] pointer-events-none" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-gold/5 rounded-full blur-[130px] pointer-events-none transform-gpu will-change-[transform]" />
 
         <div className="max-w-[1280px] mx-auto px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-2xl mx-auto mb-20">
@@ -115,163 +283,12 @@ export default function ProcessPage() {
 
           {/* Desktop alternating river view */}
           <div className="hidden lg:block relative space-y-0">
-            {journeySteps.map((step, idx) => {
-              const isLeft = idx % 2 === 0;
-              const IconComp = step.icon;
-
-              // Alternating wave path SVG coordinates
-              const pathD = isLeft
-                ? "M 50 0 C 20 30, 20 70, 50 100"
-                : "M 50 0 C 80 30, 80 70, 50 100";
-              const midX = isLeft ? 27.5 : 72.5;
-
-              return (
-                <div key={step.num} className="grid grid-cols-[1fr_100px_1fr] items-center min-h-[220px] relative">
-
-                  {/* Left column card */}
-                  {isLeft ? (
-                    <motion.div
-                      initial={{ opacity: 0, x: -40 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true, margin: "-100px" }}
-                      transition={{ duration: 0.6, ease: "easeOut" }}
-                      className="flex justify-end pr-10"
-                    >
-                      <div className="w-full max-w-[420px] bg-obsidian/45 backdrop-blur-md rounded-2xl border border-glass-border p-6 hover:border-gold/30 hover:shadow-[0_0_25px_rgba(201,168,76,0.08)] transition-all duration-300 relative overflow-hidden group cursor-default">
-                        <div className="sweep-effect" />
-                        <span className="text-[10px] font-mono font-bold text-gold tracking-widest uppercase">Step {step.num}</span>
-                        <h3 className="text-base font-bold text-signal-white mt-1 group-hover:text-gold transition-colors duration-300">
-                          {step.title}
-                        </h3>
-                        <p className="text-xs text-mist mt-2 leading-relaxed">
-                          {step.desc}
-                        </p>
-
-                        {step.highlight && (
-                          <div className="mt-3 p-1.5 rounded bg-gold/10 border border-gold/25 text-[8.5px] text-gold font-bold text-center uppercase tracking-wider leading-none">
-                            {step.highlight}
-                          </div>
-                        )}
-
-                        <span className="absolute right-4 bottom-[-8px] text-7xl font-bold font-mono text-gold/[0.02] select-none pointer-events-none group-hover:text-gold/[0.05] transition-colors duration-300">
-                          {step.num}
-                        </span>
-                      </div>
-                    </motion.div>
-                  ) : (
-                    <div />
-                  )}
-
-                  {/* Middle timeline column segment with river path */}
-                  <div className="h-full w-full relative flex items-center justify-center min-h-[220px]">
-                    <svg className="absolute inset-0 w-full h-full" fill="none" viewBox="0 0 100 100" preserveAspectRatio="none">
-                      <path d={pathD} stroke="rgba(201, 168, 76, 0.15)" strokeWidth="2" />
-                      <motion.path
-                        d={pathD}
-                        stroke="#C9A84C"
-                        strokeWidth="2.5"
-                        strokeDasharray="10 30"
-                        initial={{ strokeDashoffset: 40 }}
-                        animate={{ strokeDashoffset: -40 }}
-                        transition={{
-                          duration: 3,
-                          ease: "linear",
-                          repeat: Infinity,
-                        }}
-                      />
-                      <line
-                        x1={isLeft ? 0 : 100}
-                        y1="50"
-                        x2={midX}
-                        y2="50"
-                        stroke="rgba(201, 168, 76, 0.25)"
-                        strokeWidth="1.5"
-                        strokeDasharray="3 3"
-                      />
-                    </svg>
-
-                    <div
-                      style={{ left: `${midX}%`, top: "50%" }}
-                      className="absolute -translate-x-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center group"
-                    >
-                      <div className="absolute w-10 h-10 rounded-full border border-gold/30 bg-obsidian/95 scale-90 group-hover:scale-110 transition-transform duration-300 flex items-center justify-center text-gold">
-                        <IconComp className="w-4 h-4" />
-                      </div>
-                      <div className="absolute w-8 h-8 rounded-full border border-gold/40 animate-ping opacity-20 pointer-events-none" />
-                    </div>
-                  </div>
-
-                  {/* Right column card */}
-                  {!isLeft ? (
-                    <motion.div
-                      initial={{ opacity: 0, x: 40 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true, margin: "-100px" }}
-                      transition={{ duration: 0.6, ease: "easeOut" }}
-                      className="flex justify-start pl-10"
-                    >
-                      <div className="w-full max-w-[420px] bg-obsidian/45 backdrop-blur-md rounded-2xl border border-glass-border p-6 hover:border-gold/30 hover:shadow-[0_0_25px_rgba(201,168,76,0.08)] transition-all duration-300 relative overflow-hidden group cursor-default">
-                        <div className="sweep-effect" />
-                        <span className="text-[10px] font-mono font-bold text-gold tracking-widest uppercase">Step {step.num}</span>
-                        <h3 className="text-base font-bold text-signal-white mt-1 group-hover:text-gold transition-colors duration-300">
-                          {step.title}
-                        </h3>
-                        <p className="text-xs text-mist mt-2 leading-relaxed">
-                          {step.desc}
-                        </p>
-
-                        {step.highlight && (
-                          <div className="mt-3 p-1.5 rounded bg-gold/10 border border-gold/25 text-[8.5px] text-gold font-bold text-center uppercase tracking-wider leading-none">
-                            {step.highlight}
-                          </div>
-                        )}
-
-                        <span className="absolute right-4 bottom-[-8px] text-7xl font-bold font-mono text-gold/[0.02] select-none pointer-events-none group-hover:text-gold/[0.05] transition-colors duration-300">
-                          {step.num}
-                        </span>
-                      </div>
-                    </motion.div>
-                  ) : (
-                    <div />
-                  )}
-
-                </div>
-              );
-            })}
+            {desktopTimeline}
           </div>
 
           {/* Mobile / Tablet vertical list */}
           <div className="block lg:hidden space-y-6 pl-6 border-l border-glass-border/60 ml-2">
-            {journeySteps.map((step) => {
-              const IconComp = step.icon;
-              return (
-                <motion.div
-                  key={step.num}
-                  initial={{ opacity: 0, x: 20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  className="relative p-6 bg-obsidian/45 border border-glass-border rounded-2xl"
-                >
-                  <div className="absolute left-[-42px] top-6 w-8 h-8 rounded-full bg-charcoal border border-gold flex items-center justify-center text-gold">
-                    <IconComp className="w-3.5 h-3.5" />
-                  </div>
-
-                  <span className="text-[10px] font-mono font-bold text-gold tracking-widest uppercase">Step {step.num}</span>
-                  <h3 className="text-sm font-bold text-signal-white mt-1">
-                    {step.title}
-                  </h3>
-                  <p className="text-xs text-mist mt-2 leading-relaxed">
-                    {step.desc}
-                  </p>
-
-                  {step.highlight && (
-                    <div className="mt-3 p-1.5 rounded bg-gold/10 border border-gold/25 text-[8px] text-gold font-bold text-center uppercase tracking-wider leading-none">
-                      {step.highlight}
-                    </div>
-                  )}
-                </motion.div>
-              );
-            })}
+            {mobileTimeline}
           </div>
         </div>
       </section>
