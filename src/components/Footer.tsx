@@ -126,7 +126,7 @@ export default function Footer() {
                 <InstagramIcon className="w-4 h-4" />
               </a>
               <a
-                href="https://facebook.com/ssinfotve"
+                href="https://www.facebook.com/share/1M3uy83Ku6/?mibextid=wwXIfr"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-8 h-8 rounded-full border border-gold/25 flex items-center justify-center text-gold hover:text-signal-white hover:border-gold hover:bg-gold/10 hover:shadow-[0_0_15px_rgba(201,168,76,0.2)] hover:-translate-y-0.5 transition-all duration-300"
