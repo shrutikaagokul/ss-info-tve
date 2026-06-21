@@ -182,10 +182,10 @@ export default function Footer() {
                 Villivakkam, Chennai, Tamil Nadu
               </a>
               <a
-                href="mailto:ssinfotve@gmail.com"
+                href="mailto:director@ssinfotve.in"
                 className="block text-xs text-mist hover:text-gold hover:underline transition-colors duration-200"
               >
-                ssinfotve@gmail.com
+                director@ssinfotve.in
               </a>
               <Link
                 href="/contact"

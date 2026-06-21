@@ -61,8 +61,8 @@ export async function POST(req: Request) {
     const buffer = Buffer.from(arrayBuffer);
 
     const supabaseAdmin = getSupabaseAdmin();
-    const hasCredentials = 
-      process.env.NEXT_PUBLIC_SUPABASE_URL && 
+    const hasCredentials =
+      process.env.NEXT_PUBLIC_SUPABASE_URL &&
       !process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder-project-id");
 
     if (!hasCredentials) {
@@ -127,7 +127,7 @@ export async function POST(req: Request) {
       const { data: signedData, error: signedError } = await supabaseAdmin.storage
         .from("resumes")
         .createSignedUrl(storageData.path, 60 * 60 * 24 * 7);
-      
+
       if (!signedError && signedData) {
         resumeDownloadUrl = signedData.signedUrl;
       }
@@ -136,7 +136,7 @@ export async function POST(req: Request) {
     }
 
     // 2. Send Admin Notification Email
-    const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || "ssinfotve@gmail.com";
+    const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || "director@ssinfotve.in";
     const adminEmailHtml = getApplicationEmailHtml({
       applicationId: dbData.id,
       submittedAt: dbData.created_at,

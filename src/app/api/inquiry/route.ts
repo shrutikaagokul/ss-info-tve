@@ -37,8 +37,8 @@ export async function POST(req: Request) {
 
     const supabaseAdmin = getSupabaseAdmin();
     // Only attempt database insert if credentials are NOT placeholders
-    const hasCredentials = 
-      process.env.NEXT_PUBLIC_SUPABASE_URL && 
+    const hasCredentials =
+      process.env.NEXT_PUBLIC_SUPABASE_URL &&
       !process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder-project-id");
 
     if (!hasCredentials) {
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
       ])
       .select("id, created_at")
       .single();
-    
+
     if (dbInsertError) {
       console.error("Supabase inquiries insert error:", dbInsertError.message);
       return NextResponse.json(
@@ -73,7 +73,7 @@ export async function POST(req: Request) {
     }
 
     // 2. Send Admin Notification Email
-    const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || "ssinfotve@gmail.com";
+    const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || "director@ssinfotve.in";
     const adminEmailHtml = getInquiryEmailHtml({
       inquiryId: dbData.id,
       submittedAt: dbData.created_at,
@@ -84,7 +84,7 @@ export async function POST(req: Request) {
       industry,
       message,
     });
-    
+
     try {
       await sendEmail({
         to: adminEmail,

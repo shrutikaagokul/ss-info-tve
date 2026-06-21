@@ -125,7 +125,7 @@ export default function ContactPage() {
       <section className="py-20 relative overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-            
+
             {/* Left: Contact Form */}
             <div id="inquiry-form" ref={formRef} className="lg:col-span-7 bg-charcoal/30 border border-glass-border p-8 sm:p-10 rounded-3xl relative">
               <h3 className="font-[family-name:var(--font-playfair)] text-2xl font-bold mb-6">
@@ -243,7 +243,7 @@ export default function ContactPage() {
 
             {/* Right: Direct Gateways & Map */}
             <div className="lg:col-span-5 flex flex-col justify-between gap-8">
-              
+
               {/* Premium contact info cards */}
               <div className="space-y-4">
                 <ContactCard
@@ -256,8 +256,8 @@ export default function ContactPage() {
                 <ContactCard
                   icon={Mail}
                   label="Email Address"
-                  value="ssinfotve@gmail.com"
-                  href="mailto:ssinfotve@gmail.com"
+                  value="director@ssinfotve.in"
+                  href="mailto:director@ssinfotve.in"
                   isExternal={false}
                 />
 

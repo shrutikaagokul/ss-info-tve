@@ -221,7 +221,7 @@ export default function GetFeaturedCTA() {
             icon={Mail}
             label="Email"
             subLabel="Email"
-            href="mailto:ssinfotve@gmail.com"
+            href="mailto:director@ssinfotve.in"
             colorClass="text-sky-400"
           />
           <ActionButton
