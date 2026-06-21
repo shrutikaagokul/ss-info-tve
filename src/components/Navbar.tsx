@@ -73,10 +73,10 @@ export default function Navbar() {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.8 }}
         className={`fixed top-4 left-4 right-4 lg:left-8 lg:right-8 xl:left-12 xl:right-12 z-50 transition-all duration-500 rounded-2xl border shadow-2xl ${scrolled
-            ? "bg-charcoal/95 backdrop-blur-2xl border-gold/25 shadow-black/60"
-            : "bg-obsidian/85 backdrop-blur-xl border-glass-border shadow-black/30"
+          ? "bg-charcoal/95 backdrop-blur-2xl border-gold/25 shadow-black/60"
+          : "bg-obsidian/85 backdrop-blur-xl border-glass-border shadow-black/30"
           }`}
-        style={{ height: scrolled ? 80 : 96 }}
+        style={{ height: scrolled ? 72 : 84 }}
       >
         <div className="w-full px-6 lg:px-10 h-full flex items-center justify-between">
           {/* Logo & Brand Identity */}
@@ -120,7 +120,7 @@ export default function Navbar() {
                 SS Info TVe
               </span>
               <span className="text-[8px] uppercase tracking-[0.25em] text-mist font-semibold">
-                Television Media Promotion
+                Television & Digital Media Promotion
               </span>
             </motion.div>
           </Link>
@@ -138,14 +138,12 @@ export default function Navbar() {
                 <Link
                   key={link.label}
                   href={link.href}
-                  className={`relative px-3.5 py-2 text-[10.5px] font-bold tracking-wider uppercase transition-colors group ${
-                    isActive ? "text-gold" : "text-mist hover:text-signal-white"
-                  }`}
+                  className={`relative px-3.5 py-2 text-[10.5px] font-bold tracking-wider uppercase transition-colors group ${isActive ? "text-gold" : "text-mist hover:text-signal-white"
+                    }`}
                 >
                   {link.label}
-                  <span className={`absolute bottom-1 left-1/2 -translate-x-1/2 h-[1.5px] bg-gold transition-all duration-300 ${
-                    isActive ? "w-8" : "w-0 group-hover:w-8"
-                  }`} />
+                  <span className={`absolute bottom-1 left-1/2 -translate-x-1/2 h-[1.5px] bg-gold transition-all duration-300 ${isActive ? "w-8" : "w-0 group-hover:w-8"
+                    }`} />
                 </Link>
               );
             })}
@@ -160,7 +158,7 @@ export default function Navbar() {
           >
             <Link
               href="/contact?focus=inquiry-form"
-              className="flex items-center gap-2 px-6 py-2.5 bg-gold-gradient text-obsidian text-xs font-bold uppercase tracking-wider rounded-full hover:shadow-lg hover:shadow-gold/25 transition-all duration-300 hover:scale-105"
+              className="flex items-center gap-2 px-6 py-2.5 bg-gold-gradient text-obsidian text-xs font-bold uppercase tracking-wider rounded-full hover:shadow-lg hover:shadow-gold/25 transition-all duration-300 hover:scale-105 whitespace-nowrap"
             >
               Get Featured
             </Link>
@@ -202,9 +200,8 @@ export default function Navbar() {
                     key={link.label}
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
-                    className={`text-2xl font-light transition-colors tracking-wide uppercase font-[family-name:var(--font-playfair)] ${
-                      isActive ? "text-gold font-semibold" : "text-signal-white hover:text-gold"
-                    }`}
+                    className={`text-2xl font-light transition-colors tracking-wide uppercase font-[family-name:var(--font-playfair)] ${isActive ? "text-gold font-semibold" : "text-signal-white hover:text-gold"
+                      }`}
                   >
                     {link.label}
                   </Link>

@@ -20,7 +20,7 @@ export default function PageHero({ label, title, highlight, subtitle, breadcrumb
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-[radial-gradient(ellipse_at_top,rgba(201,168,76,0.06)_0%,transparent_70%)] pointer-events-none" />
         {bgImage && (
           <>
-            <div 
+            <div
               className="absolute inset-0 bg-cover bg-center select-none pointer-events-none opacity-15 filter blur-[3px]"
               style={{ backgroundImage: `url(${bgImage})` }}
             />
@@ -75,7 +75,7 @@ export default function PageHero({ label, title, highlight, subtitle, breadcrumb
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.1 }}
-          className="font-[family-name:var(--font-playfair)] text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight"
+          className="font-[family-name:var(--font-playfair)] text-4xl sm:text-5xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight"
         >
           {title}{" "}
           {highlight && <span className="text-gold-gradient">{highlight}</span>}

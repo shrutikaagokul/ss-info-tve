@@ -53,7 +53,7 @@ export default function CareersPage() {
       <PageHero
         label="Careers"
         title="Work With Tamil Nadu's Leading"
-        highlight="Television Media Promotion Company"
+        highlight="Television & Digital Media Promotion Company"
         subtitle="Join a team that helps organizations gain statewide visibility through television features, interviews, media campaigns, and broadcast storytelling."
         breadcrumbs={breadcrumbs}
       />

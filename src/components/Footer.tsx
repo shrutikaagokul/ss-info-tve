@@ -94,12 +94,12 @@ export default function Footer() {
                   SS Info TVe
                 </p>
                 <p className="text-[8px] uppercase tracking-[0.2em] text-mist font-semibold">
-                  Television Media Promotion
+                  Television & Digital Media Promotion
                 </p>
               </div>
             </div>
             <p className="text-xs text-mist leading-relaxed mt-3 max-w-[280px]">
-              Tamil Nadu&apos;s trusted television media promotion company. Helping organizations gain statewide visibility through premium television features.
+              Tamil Nadu&apos;s trusted television & digital media promotion company. Helping organizations gain statewide visibility through premium television features.
             </p>
 
             {/* Credibility Line */}
@@ -203,7 +203,7 @@ export default function Footer() {
             © 2026 SS Info TVe. All Rights Reserved.
           </p>
           <p className="text-[10.5px] text-gold/75 font-semibold tracking-wider uppercase">
-            Tamil Nadu&apos;s Trusted Television Media Promotion Partner.
+            Tamil Nadu&apos;s Trusted Television & Digital Media Promotion Partner.
           </p>
         </div>
       </div>

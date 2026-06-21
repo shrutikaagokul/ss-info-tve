@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import IntroReveal from "@/components/IntroReveal";
 import Hero from "@/components/Hero";
+import WhatWeDo from "@/components/WhatWeDo";
 import ImpactStats from "@/components/ImpactStats";
 import GetFeaturedCTA from "@/components/GetFeaturedCTA";
 import SectionPreview from "@/components/shared/SectionPreview";
@@ -139,6 +140,9 @@ export default function Home() {
           {/* 1. Hero */}
           <Hero startTransition={startTransition} />
 
+          {/* 1.5 What We Do (Core Services Spotlight) */}
+          <WhatWeDo />
+
           {/* 2. Industries Gateway */}
           <SectionPreview
             label="Industries We Serve"
@@ -248,7 +252,7 @@ export default function Home() {
                     <span className="text-gold-gradient">Television Excellence</span>
                   </h2>
                   <p className="text-mist text-base leading-relaxed mb-6">
-                    Since 2004, SS Info TVe has been Tamil Nadu's leading partner in television media promotion. We help brands, educational institutions, hospitals, and corporate organizations tell their stories to millions of television viewers statewide.
+                    Since 2004, SS Info TVe has been Tamil Nadu's leading partner in television & digital media promotion. We help brands, educational institutions, hospitals, and corporate organizations tell their stories to millions of television viewers statewide.
                   </p>
                   <Link
                     href="/about"
@@ -287,7 +291,7 @@ export default function Home() {
 
                     <ul className="mt-4 space-y-2">
                       {[
-                        "20+ Years in Television Media Promotion",
+                        "20+ Years in Television & Digital Media Promotion",
                         "3000+ Episodes Produced",
                         "Statewide Television Network Partnerships",
                       ].map((item, index) => (

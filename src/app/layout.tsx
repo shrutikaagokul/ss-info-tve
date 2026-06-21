@@ -21,11 +21,11 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "SS Info TVE | Tamil Nadu's Premier Television Media Promotion Company",
+  title: "SS Info TVE | Tamil Nadu's Premier Television & Digital Media Promotion Company",
   description:
     "Showcasing excellence through television media. Helping businesses, educational institutions, hospitals, industries, and organizations build credibility and visibility through professional television features and promotional broadcasting across Tamil Nadu.",
   keywords: [
-    "television media promotion",
+    "television & digital media promotion",
     "TV advertising Tamil Nadu",
     "business promotion TV",
     "SS Info TVE",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     "media promotion company",
   ],
   openGraph: {
-    title: "SS Info TVE | Television Media Promotion & Broadcasting",
+    title: "SS Info TVE | Television & Digital Media Promotion & Broadcasting",
     description:
       "3500+ clients featured across 15+ TV channels. Tamil Nadu's leading television media promotion partner.",
     type: "website",

@@ -13,7 +13,7 @@ const stats = [
 
 export default function Hero({ startTransition = true }: { startTransition?: boolean }) {
   return (
-    <section id="hero" className="relative min-h-screen flex flex-col overflow-hidden bg-obsidian">
+    <section id="hero" className="relative min-h-screen flex flex-col overflow-hidden bg-obsidian pt-32">
       {/* Background Layer (Studio and massive semi-transparent crest overlay) */}
       <div className="absolute inset-0 z-0">
         <Image
@@ -65,7 +65,7 @@ export default function Hero({ startTransition = true }: { startTransition?: boo
                 SS Info TVe
               </span>
               <span className="text-xs uppercase tracking-[0.2em] text-mist hidden sm:inline">
-                | Television Media Promotion
+                | Television & Digital Media Promotion
               </span>
             </motion.div>
 
@@ -74,13 +74,13 @@ export default function Hero({ startTransition = true }: { startTransition?: boo
               initial={{ opacity: 0, y: 30 }}
               animate={startTransition ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
               transition={{ duration: 0.8, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="font-[family-name:var(--font-playfair)] text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold leading-[1.15] tracking-tight mb-6"
+              className="font-[family-name:var(--font-playfair)] text-4xl sm:text-5xl md:text-6xl lg:text-6xl font-extrabold leading-[1.15] tracking-tight mb-6"
             >
               Showcasing Excellence
               <br />
               <span className="text-gold-gradient">Through Television</span>
               <br />
-              Media
+              & Digital Media
             </motion.h1>
 
             {/* Subheadline */}

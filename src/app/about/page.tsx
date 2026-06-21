@@ -38,7 +38,7 @@ const journeyPhases = [
     phase: "Phase 5",
     timeframe: "Present Day",
     title: "Statewide Positioning & Future Focus",
-    description: "Our current leadership position in television media promotions, delivering statewide reach and high-end broadcast productions.",
+    description: "Our current leadership position in television & digital media promotions, delivering statewide reach and high-end broadcast productions.",
     icon: Shield
   }
 ];
@@ -56,7 +56,7 @@ export default function AboutPage() {
         label="Our Company"
         title="The Vision Behind"
         highlight="Supreeme Soul Combines"
-        subtitle="Tamil Nadu's premier television media promotion partner, helping organizations tell their stories to millions of viewers."
+        subtitle="Tamil Nadu's premier television & digital media promotion partner, helping organizations tell their stories to millions of viewers."
         breadcrumbs={breadcrumbs}
       />
 

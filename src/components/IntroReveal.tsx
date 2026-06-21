@@ -53,9 +53,8 @@ export default function IntroReveal({
       initial={{ opacity: 1 }}
       animate={{ opacity: startTransition ? 0 : 1 }}
       transition={{ duration: 1.2, ease: "easeInOut" }}
-      className={`fixed inset-0 z-50 bg-obsidian flex flex-col items-center justify-center overflow-hidden ${
-        startTransition ? "pointer-events-none" : "pointer-events-auto"
-      }`}
+      className={`fixed inset-0 z-50 bg-obsidian flex flex-col items-center justify-center overflow-hidden ${startTransition ? "pointer-events-none" : "pointer-events-auto"
+        }`}
     >
       {/* Background Deep ambient radial gold glow */}
       <motion.div
@@ -219,7 +218,7 @@ export default function IntroReveal({
                     transition={{ duration: 0.8, ease: "easeOut" }}
                     className="text-[10px] sm:text-xs uppercase text-mist mt-3 font-semibold tracking-[0.35em]"
                   >
-                    Television Media Promotion
+                    Television & Digital Media Promotion
                   </motion.p>
                 )}
               </motion.div>
