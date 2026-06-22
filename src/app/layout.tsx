@@ -42,6 +42,7 @@ export const metadata: Metadata = {
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import AnalyticsTracker from "@/components/AnalyticsTracker";
 
 export default function RootLayout({
   children,
@@ -54,6 +55,7 @@ export default function RootLayout({
       className={`${inter.variable} ${playfair.variable} ${dmSans.variable} antialiased`}
     >
       <body className="min-h-screen bg-obsidian text-signal-white font-[family-name:var(--font-inter)] relative">
+        <AnalyticsTracker />
         <Navbar />
         {children}
         <Footer />

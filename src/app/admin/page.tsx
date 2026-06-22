@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import { 
   Lock, Mail, Phone, Building, FileText, CheckCircle2, Clock, 
   XCircle, ExternalLink, LogOut, RefreshCw, Sliders, MessageSquare, 
-  Calendar, Briefcase, ChevronRight, User, AlertCircle, ChevronDown
+  Calendar, Briefcase, ChevronRight, User, AlertCircle, ChevronDown,
+  Eye, Activity
 } from "lucide-react";
 
 interface Inquiry {
@@ -40,11 +41,24 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<"inquiries" | "applications">("inquiries");
+  const [activeTab, setActiveTab] = useState<"inquiries" | "applications" | "analytics">("inquiries");
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
   const [loadingData, setLoadingData] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Visitor analytics states
+  const [analyticsStats, setAnalyticsStats] = useState({
+    totalVisits: 0,
+    uniqueVisitors: 0,
+    todayVisits: 0,
+    weeklyVisits: 0,
+    monthlyVisits: 0,
+  });
+  const [recentVisits, setRecentVisits] = useState<any[]>([]);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
+  const [isMockAnalytics, setIsMockAnalytics] = useState(false);
+  const [analyticsMessage, setAnalyticsMessage] = useState("");
 
   const [selectedInquiry, setSelectedInquiry] = useState<Inquiry | null>(null);
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
@@ -82,6 +96,7 @@ export default function AdminPage() {
         setLoadingData(false);
         setInquiries([]);
         setApplications([]);
+        setRecentVisits([]);
         return;
       }
       
@@ -96,6 +111,7 @@ export default function AdminPage() {
           setIsAuthenticated(false);
           setInquiries([]);
           setApplications([]);
+          setRecentVisits([]);
           return;
         }
         if (appRes.ok) {
@@ -112,6 +128,44 @@ export default function AdminPage() {
       setLoadingData(false);
     }
   }
+
+  async function loadAnalytics(showLoading = false) {
+    if (showLoading) setAnalyticsLoading(true);
+    try {
+      const res = await fetch("/api/admin/analytics/stats");
+      if (res.status === 401) {
+        setIsAuthenticated(false);
+        setInquiries([]);
+        setApplications([]);
+        setRecentVisits([]);
+        return;
+      }
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success) {
+          setAnalyticsStats(data.stats);
+          setRecentVisits(data.recentVisits || []);
+          setIsMockAnalytics(data.isMock || false);
+          setAnalyticsMessage(data.message || "");
+        }
+      }
+    } catch (err) {
+      console.error("Failed to load analytics:", err);
+    } finally {
+      if (showLoading) setAnalyticsLoading(false);
+    }
+  }
+
+  // Periodic polling for website analytics (updates dashboard securely without public Realtime subscription)
+  useEffect(() => {
+    if (isAuthenticated) {
+      loadAnalytics(true);
+      const interval = setInterval(() => {
+        loadAnalytics(false);
+      }, 10000); // Poll every 10 seconds
+      return () => clearInterval(interval);
+    }
+  }, [isAuthenticated]);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -150,6 +204,14 @@ export default function AdminPage() {
       setIsAuthenticated(false);
       setInquiries([]);
       setApplications([]);
+      setRecentVisits([]);
+      setAnalyticsStats({
+        totalVisits: 0,
+        uniqueVisitors: 0,
+        todayVisits: 0,
+        weeklyVisits: 0,
+        monthlyVisits: 0,
+      });
     } catch (err) {
       console.error("Logout failed:", err);
     }
@@ -157,7 +219,10 @@ export default function AdminPage() {
 
   async function handleRefresh() {
     setRefreshing(true);
-    await checkAuthAndLoad();
+    await Promise.all([
+      checkAuthAndLoad(),
+      loadAnalytics(true)
+    ]);
     setRefreshing(false);
   }
 
@@ -322,6 +387,37 @@ export default function AdminPage() {
     );
   }
 
+  function parseUserAgent(ua: string) {
+    if (!ua) return "Unknown Browser";
+    const uaLower = ua.toLowerCase();
+    if (uaLower.includes("firefox")) return "Firefox";
+    if (uaLower.includes("chrome")) {
+      if (uaLower.includes("edg")) return "Microsoft Edge";
+      return "Google Chrome";
+    }
+    if (uaLower.includes("safari")) {
+      if (uaLower.includes("iphone") || uaLower.includes("ipad")) return "Safari (Mobile)";
+      return "Safari";
+    }
+    if (uaLower.includes("msie") || uaLower.includes("trident")) return "Internet Explorer";
+    if (uaLower.includes("mobile")) return "Mobile Browser";
+    return "Web Browser";
+  }
+
+  function maskIpAddress(ip: string) {
+    if (!ip || ip === "127.0.0.1") return "Local/Internal";
+    if (ip.includes(":")) {
+      const parts = ip.split(":");
+      if (parts.length > 2) return `${parts[0]}:${parts[1]}:****:****`;
+      return "IPv6 Masked";
+    }
+    const parts = ip.split(".");
+    if (parts.length === 4) {
+      return `${parts[0]}.${parts[1]}.${parts[2]}.***`;
+    }
+    return ip;
+  }
+
   // Render Dashboard
   return (
     <div className="bg-obsidian min-h-screen text-signal-white font-sans pb-24">
@@ -413,6 +509,17 @@ export default function AdminPage() {
           >
             <Briefcase className="w-4 h-4" />
             Job Applications ({applications.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("analytics")}
+            className={`flex items-center gap-2 px-6 py-3 border-b-2 text-sm font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              activeTab === "analytics"
+                ? "border-gold text-gold"
+                : "border-transparent text-mist hover:text-signal-white"
+            }`}
+          >
+            <Eye className="w-4 h-4" />
+            Visitor Analytics
           </button>
         </div>
 
@@ -587,6 +694,144 @@ export default function AdminPage() {
                 </table>
               </div>
             )}
+          </div>
+        )}
+
+        {/* Analytics Tab */}
+        {activeTab === "analytics" && (
+          <div className="space-y-6">
+            {isMockAnalytics && (
+              <div className="mb-6 p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl flex items-center gap-3 text-amber-400 text-xs animate-pulse">
+                <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                <div>
+                  <span className="font-bold">Database Fallback Active:</span> {analyticsMessage || "Running in mock statistics mode. Apply the SQL migration to enable database-backed tracking."}
+                </div>
+              </div>
+            )}
+
+            {/* Statistics Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 animate-in fade-in duration-300">
+              <div className="bg-charcoal/30 border border-glass-border p-6 rounded-2xl relative overflow-hidden">
+                <div className="absolute right-4 top-4 text-gold/10 pointer-events-none">
+                  <Activity className="w-10 h-10" />
+                </div>
+                <h4 className="text-[10px] font-bold uppercase tracking-wider text-gold">Total Visits</h4>
+                <p className="text-3xl font-extrabold mt-1 text-signal-white">{analyticsLoading && analyticsStats.totalVisits === 0 ? "..." : analyticsStats.totalVisits}</p>
+                <span className="text-[10px] text-mist/50 mt-1 block">All-time page views</span>
+              </div>
+              <div className="bg-charcoal/30 border border-glass-border p-6 rounded-2xl relative overflow-hidden">
+                <div className="absolute right-4 top-4 text-gold/10 pointer-events-none">
+                  <User className="w-10 h-10" />
+                </div>
+                <h4 className="text-[10px] font-bold uppercase tracking-wider text-gold">Unique Visitors</h4>
+                <p className="text-3xl font-extrabold mt-1 text-signal-white">{analyticsLoading && analyticsStats.uniqueVisitors === 0 ? "..." : analyticsStats.uniqueVisitors}</p>
+                <span className="text-[10px] text-mist/50 mt-1 block">Distinct browsers</span>
+              </div>
+              <div className="bg-charcoal/30 border border-glass-border p-6 rounded-2xl relative overflow-hidden">
+                <div className="absolute right-4 top-4 text-gold/10 pointer-events-none">
+                  <Clock className="w-10 h-10" />
+                </div>
+                <h4 className="text-[10px] font-bold uppercase tracking-wider text-gold">Today's Visits</h4>
+                <p className="text-3xl font-extrabold mt-1 text-signal-white">{analyticsLoading && analyticsStats.todayVisits === 0 ? "..." : analyticsStats.todayVisits}</p>
+                <span className="text-[10px] text-mist/50 mt-1 block">Since 00:00 UTC</span>
+              </div>
+              <div className="bg-charcoal/30 border border-glass-border p-6 rounded-2xl relative overflow-hidden">
+                <div className="absolute right-4 top-4 text-gold/10 pointer-events-none">
+                  <Calendar className="w-10 h-10" />
+                </div>
+                <h4 className="text-[10px] font-bold uppercase tracking-wider text-gold">Weekly Visits</h4>
+                <p className="text-3xl font-extrabold mt-1 text-signal-white">{analyticsLoading && analyticsStats.weeklyVisits === 0 ? "..." : analyticsStats.weeklyVisits}</p>
+                <span className="text-[10px] text-mist/50 mt-1 block">Past 7 days</span>
+              </div>
+              <div className="bg-charcoal/30 border border-glass-border p-6 rounded-2xl relative overflow-hidden">
+                <div className="absolute right-4 top-4 text-gold/10 pointer-events-none">
+                  <Calendar className="w-10 h-10" />
+                </div>
+                <h4 className="text-[10px] font-bold uppercase tracking-wider text-gold">Monthly Visits</h4>
+                <p className="text-3xl font-extrabold mt-1 text-signal-white">{analyticsLoading && analyticsStats.monthlyVisits === 0 ? "..." : analyticsStats.monthlyVisits}</p>
+                <span className="text-[10px] text-mist/50 mt-1 block">Past 30 days</span>
+              </div>
+            </div>
+
+            {/* Recent Visitors Table */}
+            <div className="bg-charcoal/20 border border-glass-border rounded-3xl overflow-hidden shadow-xl mt-8">
+              <div className="p-6 border-b border-glass-border/60 bg-charcoal/30 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2.5 w-2.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                  </span>
+                  <h3 className="font-bold text-sm uppercase tracking-wider text-gold">Recent Traffic Stream</h3>
+                </div>
+                <div className="flex items-center gap-2">
+                  {analyticsLoading && <RefreshCw className="w-3 h-3 animate-spin text-gold/60" />}
+                  <p className="text-[10px] text-mist/50">Auto-refresh active (10s polling)</p>
+                </div>
+              </div>
+
+              {recentVisits.length === 0 ? (
+                <div className="py-20 text-center">
+                  <Eye className="w-12 h-12 text-mist/30 mx-auto mb-4" />
+                  <p className="text-sm text-mist font-light">No visits logged yet.</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto font-sans">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-glass-border/60 bg-charcoal/30 text-[10px] font-bold uppercase tracking-wider text-gold">
+                        <th className="py-4 px-6">Time</th>
+                        <th className="py-4 px-6">Page Path</th>
+                        <th className="py-4 px-6">Visitor ID</th>
+                        <th className="py-4 px-6">Referrer</th>
+                        <th className="py-4 px-6">Browser/Device</th>
+                        <th className="py-4 px-6">IP Address</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-glass-border/30 text-xs">
+                      {recentVisits.map((visit) => (
+                        <tr key={visit.id} className="hover:bg-charcoal/10 transition-colors">
+                          <td className="py-4 px-6 text-mist font-light">
+                            <span className="flex items-center gap-1.5">
+                              <Clock className="w-3.5 h-3.5 text-gold/60" />
+                              {formatDate(visit.created_at)}
+                            </span>
+                          </td>
+                          <td className="py-4 px-6">
+                            <span className="px-2 py-0.5 rounded bg-gold/10 border border-gold/20 text-gold text-[10px] font-mono font-bold">
+                              {visit.page_path}
+                            </span>
+                          </td>
+                          <td className="py-4 px-6 font-mono text-[10px] text-mist font-light" title={visit.visitor_id}>
+                            {visit.visitor_id.substring(0, 12)}...
+                          </td>
+                          <td className="py-4 px-6 text-mist font-light max-w-[200px] truncate" title={visit.referrer || "Direct / None"}>
+                            {visit.referrer ? (
+                              <a
+                                href={visit.referrer}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="hover:underline text-gold/80 inline-flex items-center gap-1"
+                              >
+                                {visit.referrer}
+                                <ExternalLink className="w-2.5 h-2.5 inline-block ml-0.5" />
+                              </a>
+                            ) : (
+                              <span className="italic text-mist/40 text-[10px]">Direct View</span>
+                            )}
+                          </td>
+                          <td className="py-4 px-6 text-mist font-light max-w-[250px] truncate" title={visit.user_agent}>
+                            {parseUserAgent(visit.user_agent)}
+                          </td>
+                          <td className="py-4 px-6 text-mist/80 font-mono text-[10px]">
+                            {maskIpAddress(visit.ip_address)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </main>

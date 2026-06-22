@@ -26,6 +26,7 @@ export async function POST(req: Request) {
     const { password } = await req.json();
     const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
 
+
     if (password !== adminPassword) {
       return NextResponse.json(
         { error: "Incorrect password. Access denied." },
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
     };
 
     const token = signSession(payload);
-    
+
     // Set secure cookie
     const cookieStore = await cookies();
     cookieStore.set("admin_session", token, {
